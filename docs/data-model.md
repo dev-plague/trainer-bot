@@ -71,7 +71,10 @@ erDiagram
     workout_session {
         text id PK
         text user_id FK
+        text kind
         text plan_day_id FK
+        text_array focus_muscles
+        int target_minutes
         text status
         timestamptz started_at
     }
@@ -79,6 +82,8 @@ erDiagram
         text id PK
         text workout_session_id FK
         text plan_exercise_id FK
+        text exercise_id FK
+        jsonb prescription
         text status
         int perceived_effort
     }
@@ -214,12 +219,17 @@ decisión de diseño, no un olvido.
 |---|---|---|
 | `id` | text PK | |
 | `user_id` | text FK | `ON DELETE CASCADE`; redundante a propósito para autorizar rápido |
-| `plan_day_id` | text FK | |
+| `kind` | enum: `plan`, `free` | `plan` por defecto; `free` es una sesión libre |
+| `plan_day_id` | text FK, nullable | Obligatorio para `plan`; nulo para `free` |
+| `focus_muscles` | text[] | Grupos elegidos en una sesión libre; vacío en el plan |
+| `target_minutes` | integer, nullable | Tiempo pedido en una sesión libre |
 | `status` | enum: `in_progress`, `completed`, `abandoned` | |
 | `started_at`, `completed_at` | timestamptz | |
 
 Se llama `workout_session` y no `session` para no chocar con la sesión de Better Auth ni con
-la idea de "sesión de entrenamiento" del producto en el código.
+la idea de "sesión de entrenamiento" del producto en el código. Las sesiones libres no cuentan
+para días completados ni para la próxima sesión; las consultas del plan filtran
+`kind = 'plan'`.
 
 ### `exercise_log`
 
@@ -227,9 +237,9 @@ la idea de "sesión de entrenamiento" del producto en el código.
 |---|---|---|
 | `id` | text PK | |
 | `workout_session_id` | text FK | `ON DELETE CASCADE` |
-| `plan_exercise_id` | text FK | Ejercicio planificado |
+| `plan_exercise_id` | text FK, nullable | Ejercicio planificado; nulo en sesiones libres |
 | `exercise_id` | text FK → `exercise` | Ejercicio realmente hecho; cambia si se usa la regresión |
-| `original_exercise_id` | text FK → `exercise`, nullable | Ejercicio original si se sustituyó en modo flexible |
+| `prescription` | jsonb, nullable | Copia de la prescripción en sesiones libres; en el plan se lee de `plan_exercise` |
 | `position` | integer | Copia del orden al momento de entrenar |
 | `status` | enum: `pending`, `done`, `skipped` | |
 | `sets_completed` | integer | Series hechas del ejercicio; permite retomar a media serie |
@@ -252,6 +262,9 @@ desincronizarse. La finalización por día se consulta desde `workout_session.st
   `workout_session (user_id, status)`, `exercise_log (workout_session_id, position)`.
 - `check` de rango: `days_per_week between 2 and 5`, `perceived_effort between 1 and 10`,
   `sets > 0`, `reps > 0`.
+- Checks de sesiones: una sesión `plan` exige `plan_day_id`; una `free` lo deja nulo y exige
+  1–3 `focus_muscles` y `target_minutes`. Un `exercise_log` debe tener `plan_exercise_id` o
+  `prescription`.
 - Toda FK de datos personales usa `ON DELETE CASCADE` para que borrar la cuenta borre el
   rastro; `exercise` y su catálogo quedan fuera (son datos públicos del producto).
 

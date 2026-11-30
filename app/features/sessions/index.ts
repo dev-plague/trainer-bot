@@ -1,3 +1,10 @@
+export type { FreeSessionInProgress } from "./data/free-session";
+export {
+  discardFreeSession,
+  getInProgressFreeSessionForUser,
+  getRecentTraining,
+  startFreeSession,
+} from "./data/free-session";
 export { updatePendingLogsForPlanExercise } from "./data/plan-sync";
 export {
   applyRegression,

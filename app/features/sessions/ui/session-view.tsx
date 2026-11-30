@@ -1,20 +1,34 @@
 import { useCallback, useEffect, useReducer, useState } from "react";
-import { Form, Link, redirect, useFetcher, useLoaderData } from "react-router";
+import { Form, Link, redirect, useFetcher, useLoaderData, useNavigate } from "react-router";
+import { toast } from "sonner";
 import { z } from "zod";
 
 import { common } from "~/content/common";
 import { consentText } from "~/content/consent";
 import { exercisesText } from "~/content/exercises";
+import { muscleSentenceList } from "~/content/free-session";
 import { plansText, prescriptionText } from "~/content/plans";
 import { sessionsText } from "~/content/sessions";
 import { requireReadyUser } from "~/features/onboarding";
 import { estimatePrescriptionMinutes } from "~/features/plans";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "~/shared/ui/alert-dialog";
 import { Badge } from "~/shared/ui/badge";
 import { Button } from "~/shared/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/shared/ui/card";
 import { ExerciseTypeBadge, MuscleBadges } from "~/shared/ui/exercise-meta";
 import { AlertIcon, SuccessIcon } from "~/shared/ui/icons";
 import { Progress } from "~/shared/ui/progress";
+import { discardFreeSession } from "../data/free-session";
 import { applyRegression, completeSet, skipCurrentExercise } from "../data/session-actions";
 import { getSessionState } from "../data/session-state";
 import {
@@ -45,7 +59,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 
   const state = await getSessionState(session.user.id, parsed.data);
 
-  if (!state) {
+  if (!state || state.status === "abandoned") {
     throw new Response("No encontrado", { status: 404 });
   }
 
@@ -73,6 +87,12 @@ export async function action({ request, params }: Route.ActionArgs) {
     return redirect(`/sesion/${parsed.data}`);
   }
 
+  if (intent === "discard") {
+    const discarded = await discardFreeSession(session.user.id, parsed.data);
+
+    return discarded ? { ok: true as const, discarded: true as const } : { ok: false as const };
+  }
+
   if (intent === "skip") {
     return skipCurrentExercise(session.user.id, parsed.data);
   }
@@ -84,16 +104,24 @@ export default function SessionView() {
   const state = useLoaderData<typeof loader>();
   const { currentIndex } = state;
   const fetcher = useFetcher<typeof action>();
+  const navigate = useNavigate();
   const [rest, setRest] = useState<RestTimer | null>(null);
   const clearRest = useCallback(() => setRest(null), []);
 
   useEffect(() => {
     const result = fetcher.data;
 
-    if (result?.ok && result.restSeconds > 0 && !result.sessionDone) {
+    if (result?.ok && "restSeconds" in result && result.restSeconds > 0 && !result.sessionDone) {
       setRest(startRestTimer(Date.now(), result.restSeconds));
     }
   }, [fetcher.data]);
+
+  useEffect(() => {
+    if (fetcher.data && "discarded" in fetcher.data && fetcher.data.discarded) {
+      toast.success(sessionsText.freeDiscarded);
+      navigate("/plan");
+    }
+  }, [fetcher.data, navigate]);
 
   if (state.status === "completed" || currentIndex === null) {
     return <SessionSummary doneCount={state.doneCount} durationMinutes={state.durationMinutes} />;
@@ -108,6 +136,7 @@ export default function SessionView() {
   const isCardio = current.prescription.kind === "cardio";
   const isIsometric = current.prescription.kind === "isometric";
   const isMobility = current.prescription.kind === "mobility";
+  const isFree = state.kind === "free";
   const mobilityMinutes = current.mobilityPhase
     ? Math.round(
         state.exercises
@@ -127,13 +156,22 @@ export default function SessionView() {
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col">
       <header className="sticky top-0 z-20 space-y-3 border-b bg-background/90 px-4 py-4 backdrop-blur">
-        <div className="flex items-center justify-between text-sm">
-          <Link
-            to="/plan"
-            className="min-h-11 rounded-lg px-2 py-2 font-medium text-primary underline-offset-4 hover:underline"
-          >
-            {sessionsText.leave}
-          </Link>
+        <div className="flex items-center justify-between gap-2 text-sm">
+          <div className="flex items-center gap-1">
+            <Link
+              to="/plan"
+              aria-label={sessionsText.leave}
+              className="min-h-11 rounded-lg px-2 py-2 font-medium text-primary underline-offset-4 hover:underline"
+            >
+              <span className="sm:hidden">{sessionsText.leaveShort}</span>
+              <span className="hidden sm:inline">{sessionsText.leave}</span>
+            </Link>
+            {isFree ? (
+              <FreeSessionDiscard
+                onDiscard={() => fetcher.submit({ intent: "discard" }, { method: "post" })}
+              />
+            ) : null}
+          </div>
           <span className="text-muted-foreground">
             {sessionsText.progress(currentIndex + 1, state.total)}
           </span>
@@ -148,8 +186,13 @@ export default function SessionView() {
       <main id="contenido" className="flex-1 space-y-5 px-4 py-6 pb-32">
         <div className="space-y-2">
           <p className="text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
-            {sessionsText.dayLabel} {state.dayIndex + 1}
+            {isFree ? sessionsText.freeLabel : `${sessionsText.dayLabel} ${state.dayIndex + 1}`}
           </p>
+          {isFree ? (
+            <p className="text-sm text-muted-foreground">
+              {sessionsText.freeFocus(muscleSentenceList(state.focusMuscles))}
+            </p>
+          ) : null}
           <h1 className="text-2xl font-semibold tracking-tight text-balance">{current.name}</h1>
           <p className="text-sm text-muted-foreground">{prescriptionText(current.prescription)}</p>
         </div>
@@ -166,7 +209,9 @@ export default function SessionView() {
                   )}
                 </Badge>
               ) : null}
-              <Badge variant="outline">{plansText.categories[state.category]}</Badge>
+              {isFree ? null : (
+                <Badge variant="outline">{plansText.categories[state.category]}</Badge>
+              )}
             </div>
             <MuscleBadges muscles={current.primaryMuscles} />
           </CardContent>
@@ -277,6 +322,30 @@ export default function SessionView() {
         </div>
       </div>
     </div>
+  );
+}
+
+function FreeSessionDiscard({ onDiscard }: { onDiscard: () => void }) {
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger asChild>
+        <Button type="button" variant="ghost" size="sm" className="text-destructive">
+          {sessionsText.freeDiscard}
+        </Button>
+      </AlertDialogTrigger>
+      <AlertDialogContent size="sm">
+        <AlertDialogHeader>
+          <AlertDialogTitle>{sessionsText.freeDiscardTitle}</AlertDialogTitle>
+          <AlertDialogDescription>{sessionsText.freeDiscardBody}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>{sessionsText.freeDiscardCancel}</AlertDialogCancel>
+          <AlertDialogAction variant="destructive" onClick={onDiscard}>
+            {sessionsText.freeDiscard}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }
 

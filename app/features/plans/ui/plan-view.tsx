@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import { common } from "~/content/common";
 import { exercisesText } from "~/content/exercises";
+import { freeSessionText, muscleSentenceList } from "~/content/free-session";
 import {
   plansText,
   prescriptionDetailText,
@@ -16,7 +17,11 @@ import {
 } from "~/content/plans";
 import { sessionsText } from "~/content/sessions";
 import { requireReadyUser } from "~/features/onboarding";
-import { getCompletedDayIndices, getInProgressSessionForUser } from "~/features/sessions";
+import {
+  getCompletedDayIndices,
+  getInProgressFreeSessionForUser,
+  getInProgressSessionForUser,
+} from "~/features/sessions";
 import { Badge } from "~/shared/ui/badge";
 import { Button } from "~/shared/ui/button";
 import { Card, CardContent } from "~/shared/ui/card";
@@ -25,6 +30,7 @@ import {
   AlertIcon,
   ArrowRightIcon,
   CheckIcon,
+  DumbbellIcon,
   ExerciseTypeIcon,
   PlanIcon,
   SuccessIcon,
@@ -59,9 +65,10 @@ export async function loader({ request }: Route.LoaderArgs) {
     return redirect("/plan/nuevo");
   }
 
-  const [inProgress, completedDays] = await Promise.all([
+  const [inProgress, completedDays, freeInProgress] = await Promise.all([
     getInProgressSessionForUser(session.user.id),
     getCompletedDayIndices(session.user.id, activePlan.id),
+    getInProgressFreeSessionForUser(session.user.id),
   ]);
 
   return {
@@ -69,6 +76,13 @@ export async function loader({ request }: Route.LoaderArgs) {
     inProgress,
     completedDays,
     swapDays: toSwapDays(activePlan.days, completedDays),
+    freeInProgress: freeInProgress
+      ? {
+          id: freeInProgress.id,
+          focusMuscles: freeInProgress.focusMuscles,
+          targetMinutes: freeInProgress.targetMinutes,
+        }
+      : null,
   };
 }
 
@@ -89,7 +103,8 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 export default function PlanView() {
-  const { plan, inProgress, completedDays, swapDays } = useLoaderData<typeof loader>();
+  const { plan, inProgress, completedDays, swapDays, freeInProgress } =
+    useLoaderData<typeof loader>();
   const completed = new Set(completedDays);
   const nextPending = nextPendingDay(swapDays);
   const nextDay = nextPending ? plan.days.find((day) => day.id === nextPending.id) : undefined;
@@ -258,6 +273,36 @@ export default function PlanView() {
           </CardContent>
         </Card>
       ) : null}
+
+      {freeInProgress ? (
+        <Card className="border-primary/25 bg-primary/5">
+          <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex gap-3">
+              <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <DumbbellIcon size={22} />
+              </span>
+              <div className="space-y-1">
+                <h2 className="text-base font-semibold tracking-tight">
+                  {freeSessionText.resumeTitle}
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  {freeSessionText.resumeBody(muscleSentenceList(freeInProgress.focusMuscles))}
+                </p>
+              </div>
+            </div>
+            <Button asChild variant="outline" className="w-full sm:w-auto">
+              <Link to={`/sesion/${freeInProgress.id}`}>{freeSessionText.resume}</Link>
+            </Button>
+          </CardContent>
+        </Card>
+      ) : null}
+
+      <Button asChild variant="outline" className="w-full gap-2">
+        <Link to="/plan/libre">
+          <DumbbellIcon size={18} />
+          {freeSessionText.entry}
+        </Link>
+      </Button>
 
       {plan.warnings.length > 0 ? (
         <Card className="border-border bg-muted">
