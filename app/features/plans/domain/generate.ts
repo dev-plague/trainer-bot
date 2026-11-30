@@ -122,9 +122,14 @@ function buildDay(
   allowCardio: boolean,
 ): PlanDay {
   const pool = catalog.filter((exercise) => isExerciseAvailable(exercise, request));
-  const warmup = buildMobilityBlock("warmup", template, pool, warnings);
-  const cooldown = buildMobilityBlock("cooldown", template, pool, warnings);
-  const mobilitySeconds = [...warmup, ...cooldown].reduce(
+  const focus = categoryFocus(template.category);
+  const warmup = buildMobilityBlockForFocus("warmup", focus, pool);
+  const cooldown = buildMobilityBlockForFocus("cooldown", focus, pool);
+
+  if (warmup.missing) warnings.push({ code: "missing_mobility", detail: "warmup" });
+  if (cooldown.missing) warnings.push({ code: "missing_mobility", detail: "cooldown" });
+
+  const mobilitySeconds = [...warmup.exercises, ...cooldown.exercises].reduce(
     (total, item) => total + prescriptionSeconds(item.prescription),
     0,
   );
@@ -150,7 +155,7 @@ function buildDay(
     dayIndex,
     category: template.category,
     isRest: false,
-    exercises: [...warmup, ...main, ...cooldown],
+    exercises: [...warmup.exercises, ...main, ...cooldown.exercises],
   };
 
   if (estimateMainWorkMinutes(day) < MIN_WORK_MINUTES) {
@@ -164,30 +169,33 @@ function buildDay(
  * Dos pasos de movilidad por bloque, elegidos por el foco del día: un día de
  * pierna calienta cadera y tobillo; uno de torso, hombro y columna torácica.
  */
-function buildMobilityBlock(
+export type MobilityBlock = {
+  exercises: PlanExercisePrescription[];
+  missing: boolean;
+};
+
+export function buildMobilityBlockForFocus(
   phase: MobilityPhase,
-  template: DayTemplate,
+  focus: readonly MuscleGroup[],
   pool: readonly CandidateExercise[],
-  warnings: PlanWarning[],
-): PlanExercisePrescription[] {
+): MobilityBlock {
   const candidates = pool.filter(
     (exercise) => exercise.equivalenceGroup === "mobility" && exercise.mobilityPhase === phase,
   );
-  const picked = selectMobility(candidates, categoryFocus(template.category), phase);
+  const picked = selectMobility(candidates, focus, phase);
 
-  if (picked.length < MOBILITY_STEPS_PER_BLOCK) {
-    warnings.push({ code: "missing_mobility", detail: phase });
-  }
-
-  return picked.map((exercise) => ({
-    exerciseSlug: exercise.slug,
-    prescription: {
-      kind: "mobility",
-      sets: MOBILITY_SETS,
-      seconds: { min: MOBILITY_SECONDS, max: MOBILITY_SECONDS },
-      restSeconds: MOBILITY_REST_SECONDS,
-    },
-  }));
+  return {
+    exercises: picked.map((exercise) => ({
+      exerciseSlug: exercise.slug,
+      prescription: {
+        kind: "mobility",
+        sets: MOBILITY_SETS,
+        seconds: { min: MOBILITY_SECONDS, max: MOBILITY_SECONDS },
+        restSeconds: MOBILITY_REST_SECONDS,
+      },
+    })),
+    missing: picked.length < MOBILITY_STEPS_PER_BLOCK,
+  };
 }
 
 function selectMobility(
@@ -355,7 +363,7 @@ function buildCardioDay(
   ];
 }
 
-function fitPrescription(
+export function fitPrescription(
   exercise: CandidateExercise,
   profile: EffectiveProfile,
   remainingSeconds: number,
@@ -428,7 +436,7 @@ function pickCardio(
   return pickExercise({ pattern: "cardio", focus: [] }, pool, used, level, dayIndex);
 }
 
-function levelScore(exerciseLevel: ExerciseLevel, requestLevel: ExerciseLevel): number {
+export function levelScore(exerciseLevel: ExerciseLevel, requestLevel: ExerciseLevel): number {
   if (exerciseLevel === requestLevel) return 0;
 
   const order: ExerciseLevel[] = ["beginner", "intermediate", "advanced"];
@@ -501,7 +509,9 @@ function normalize(value: string): string {
     .toLowerCase();
 }
 
-function prescriptionSeconds(prescription: PlanExercisePrescription["prescription"]): number {
+export function prescriptionSeconds(
+  prescription: PlanExercisePrescription["prescription"],
+): number {
   if (prescription.kind === "strength") {
     return prescription.sets * (prescription.reps.max * SECONDS_PER_REP + prescription.restSeconds);
   }

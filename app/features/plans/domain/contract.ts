@@ -16,8 +16,8 @@ export const MAX_DAYS_PER_WEEK = 5;
 export const MIN_SESSION_MINUTES = 20;
 export const MAX_SESSION_MINUTES = 120;
 
-/** Subir esta versión cuando cambien perfiles o reglas del motor. */
-export const ENGINE_VERSION = "3";
+/** Subir esta versión cuando cambien perfiles, reglas o el catálogo que usa el motor. */
+export const ENGINE_VERSION = "4";
 
 export const planRequestSchema = z.object({
   goal: z.enum(PLAN_GOALS),

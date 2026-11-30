@@ -41,3 +41,4 @@ Reglas:
 | [0002](0002-calidad-y-pruebas.md) | Calidad de código y pruebas | aceptado |
 | [0003](0003-perfiles-del-motor.md) | Perfiles del motor como datos tipados | aceptado |
 | [0004](0004-segmentacion-dias.md) | Segmentación de días por grupos musculares | aceptado |
+| [0005](0005-sesiones-libres.md) | Sesiones libres sobre la misma tabla de sesiones | propuesto |

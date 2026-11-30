@@ -1,7 +1,7 @@
 # Motor de planes — reglas de dominio
 
-> **Estado:** vigente · **Fecha:** 2026-11-13 · **Decisión:** dev-plague · **Issue:** #55,
-> actualizado por #85
+> **Estado:** vigente · **Fecha:** 2026-11-30 · **Decisión:** dev-plague · **Issue:** #55,
+> actualizado por #85 y #96
 >
 > Documento canónico de los perfiles, la segmentación, la movilidad y la cascada del motor. El
 > brief (§3.11) lo resume y enlaza; el [ADR 0003](../adr/0003-perfiles-del-motor.md) explica por
@@ -114,6 +114,34 @@ persona ve y puede completar en la sesión guiada.
 - **Sesión guiada.** Son pasos normales, en orden (calentamiento primero, enfriamiento al
   final). La interfaz los recomienda y permite omitirlos, pero el motor no los elimina del plan.
 
+### 1.5 Sesión libre enfocada
+
+Una **sesión libre** es temporal: la persona elige de 1 a 3 grupos musculares y el tiempo que
+tiene (por defecto, el de su plan) para entrenar solo eso. No modifica el plan ni cambia cuál
+es la próxima sesión; se guarda como una sesión aparte, con `kind = free`.
+
+- **Mismo motor.** Usa el perfil del objetivo, el modificador de nivel, la cascada de equipo,
+  las limitaciones y la exclusión de complejos para principiantes. No cambia las reglas de
+  seguridad ni las prescripciones del perfil.
+- **Selección.** Cada ejercicio principal debe tener al menos uno de los grupos elegidos
+  entre sus músculos principales. Se prefieren patrones distintos antes de repetir el mismo
+  grupo de equivalencia y se evita repetir un ejercicio.
+- **Topes.** 1 grupo: máximo 4 ejercicios. 2 grupos: máximo 3 por grupo y 6 en total. 3
+  grupos: máximo 2 por grupo y 6 en total. Mínimo 1 por grupo cuando el tiempo alcanza. Nunca
+  se añaden series por encima del perfil para llenar el tiempo.
+- **Tiempo.** Si el tiempo pedido supera lo que permiten los topes, la sesión sale más corta y
+  se avisa con la duración estimada. Si no cabe un ejercicio de un grupo, se avisa y no se
+  inventa una sesión incompleta sin decirlo.
+- **Movilidad.** Calentamiento y enfriamiento se eligen por los grupos seleccionados: si el
+  foco es de tren inferior, ambos pasos son de ese tren; si es mixto, un paso de cada tren.
+- **Historial.** Si un grupo elegido se entrenó hoy o ayer, se muestra un aviso suave y no
+  bloqueante. Se consideran solo ejercicios de fuerza o isométricos con estado `done` en
+  sesiones completadas; la movilidad y el cardio no cuentan como foco.
+- **Invariante del catálogo.** Cada grupo muscular tiene al menos un ejercicio de fuerza o
+  isométrico sin equipo para cada nivel (principiante, intermedio y avanzado). El test falla
+  en CI si falta una combinación. Los ejercicios nuevos llevan `fuente`.
+- **Isométricos.** Se prescriben por tiempo, nunca por repeticiones.
+
 ## 2. El equipo disponible no alcanza para completar un día
 
 ### 2.1 Invariante del catálogo
@@ -176,6 +204,16 @@ tono cercano y sincero de Trainerbot. Ejemplo:
   requiere equipo.
 - Isométricos en segundos y fuerza con rangos de repeticiones.
 - Casos límite: equipo `ninguno`, tiempo mínimo, 5 días por semana.
+- Sesión libre: cada grupo muscular y nivel genera una sesión válida con equipo `ninguno`,
+  dentro de los topes y del perfil.
+- Sesión libre: el tiempo se acorta con aviso en vez de añadir series o ejercicios por encima
+  de los topes.
+- Sesión libre: lesiones excluidas, complejos fuera para principiantes y movilidad del tren
+  elegido.
+- Sesión libre: el aviso de «entrenado hoy/ayer» aparece solo para los grupos elegidos y no
+  bloquea.
+- Sesión libre: no toca `plan_day` y las consultas de finalización del plan solo miran
+  sesiones `kind = 'plan'`.
 
 ## 4. Pendientes
 

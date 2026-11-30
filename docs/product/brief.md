@@ -1,6 +1,6 @@
 # Trainerbot — Brief de producto
 
-> **Estado:** vigente · **Última revisión:** 2026-11-13 · **Responsable:** dev-plague
+> **Estado:** vigente · **Última revisión:** 2026-11-30 · **Responsable:** dev-plague
 >
 > Este documento es la fuente de verdad del **qué** y el **por qué**. Cualquier cambio
 > de alcance se hace por PR modificando este archivo (y, si es una decisión relevante,
@@ -141,6 +141,24 @@ Reglas que no se negocian:
   regresión o progresión, versión de peso corporal y, si nada encaja, se omite el patrón y se
   avisa. Nunca se inventa un ejercicio inseguro.
 - Los números son un punto de partida y se revisan con un profesional antes del lanzamiento.
+
+### 3.12 Sesión libre enfocada
+
+- A veces la persona no quiere seguir la rutina del día: puede crear una **sesión libre**
+  para 1–3 grupos musculares de la taxonomía del catálogo, con el tiempo que elija (por
+  defecto, el de su plan).
+- La sesión no modifica el plan ni la próxima sesión. Se guarda como sesión libre y se ejecuta
+  con la misma pantalla guiada, con avisos de seguridad y progreso reanudable.
+- Aplica el mismo perfil del objetivo y modificador de nivel, equipo con cascada, lesiones,
+  exclusión de complejos para principiantes y movilidad específica de los grupos elegidos.
+- Topes para no inflar volumen: 4 ejercicios para un grupo, 3 por grupo con dos, 2 por grupo
+  con tres, y un máximo de 6 en total. Si el tiempo pedido supera lo razonable, la sesión se
+  acorta y se avisa; nunca se añaden series por encima del perfil.
+- Si un grupo elegido se entrenó hoy o ayer, se muestra un aviso suave y no bloqueante.
+- Todo grupo muscular tiene al menos un ejercicio sin equipo para cada nivel; se verifica en
+  CI. Los ejercicios isométricos se prescriben por tiempo.
+- En cualquier modo del plan (estricto o flexible) se puede usar la sesión libre, porque no
+  altera el plan.
 
 ## 4. Catálogo de ejercicios
 

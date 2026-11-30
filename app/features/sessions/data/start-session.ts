@@ -49,6 +49,7 @@ export async function startSessionForDay(
     await tx.insert(workoutSession).values({
       id: sessionId,
       userId,
+      kind: "plan",
       planDayId,
       status: "in_progress",
     });

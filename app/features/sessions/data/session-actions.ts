@@ -41,17 +41,22 @@ export async function completeSet(userId: string, sessionId: string): Promise<Co
     .select({
       id: exerciseLog.id,
       setsDone: exerciseLog.setsCompleted,
-      prescription: planExercise.prescription,
+      logPrescription: exerciseLog.prescription,
+      planPrescription: planExercise.prescription,
     })
     .from(exerciseLog)
-    .innerJoin(planExercise, eq(planExercise.id, exerciseLog.planExerciseId))
+    .leftJoin(planExercise, eq(planExercise.id, exerciseLog.planExerciseId))
     .where(and(eq(exerciseLog.workoutSessionId, sessionId), eq(exerciseLog.status, "pending")))
     .orderBy(asc(exerciseLog.position))
     .limit(1);
 
   if (!current) return { ok: false };
 
-  const step = completeSetStep(current.setsDone, totalSetsFor(current.prescription));
+  const prescription = current.logPrescription ?? current.planPrescription;
+
+  if (!prescription) return { ok: false };
+
+  const step = completeSetStep(current.setsDone, totalSetsFor(prescription));
   let sessionDone = false;
 
   await db.transaction(async (tx) => {
@@ -87,7 +92,7 @@ export async function completeSet(userId: string, sessionId: string): Promise<Co
     totalSets: step.totalSets,
     exerciseDone: step.exerciseDone,
     sessionDone,
-    restSeconds: restSecondsFor(current.prescription),
+    restSeconds: restSecondsFor(prescription),
   };
 }
 
@@ -185,6 +190,7 @@ export async function getCompletedDayIndices(userId: string, planId: string): Pr
     .where(
       and(
         eq(workoutSession.userId, userId),
+        eq(workoutSession.kind, "plan"),
         eq(workoutSession.status, "completed"),
         eq(planDay.planId, planId),
       ),
@@ -205,6 +211,7 @@ export async function getInProgressSessionForUser(userId: string) {
     .where(
       and(
         eq(workoutSession.userId, userId),
+        eq(workoutSession.kind, "plan"),
         eq(workoutSession.status, "in_progress"),
         eq(plan.status, "active"),
       ),

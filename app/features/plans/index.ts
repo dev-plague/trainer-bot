@@ -23,6 +23,19 @@ export type {
   SharedDayPrescription,
 } from "./domain/day-summary";
 export { samePrescription, sharedDayPrescription } from "./domain/day-summary";
+export type {
+  FocusedSessionRequest,
+  FocusedSessionWarning,
+  GeneratedFocusedSession,
+  RecentMuscle,
+  RecentTrainingEntry,
+} from "./domain/focused-session";
+export {
+  FOCUSED_MAX_EXERCISES,
+  FOCUSED_MAX_MUSCLES,
+  generateFocusedSession,
+  recentMusclesFor,
+} from "./domain/focused-session";
 export type { CandidateExercise } from "./domain/generate";
 export {
   COOLDOWN_MINUTES,
