@@ -34,3 +34,16 @@ export {
 } from "./domain/generate";
 export type { EffectiveProfile, PlanGoal, PlanProfile, Range } from "./domain/profiles";
 export { LEVEL_MODIFIERS, PLAN_GOALS, PLAN_PROFILES, profileFor } from "./domain/profiles";
+export type {
+  DaySwapRejection,
+  DaySwapResult,
+  DaySwapWarning,
+  SwapDay,
+  SwapDaySource,
+} from "./domain/swap-days";
+export {
+  consecutiveMuscleWarning,
+  nextPendingDay,
+  swapPendingDays,
+  toSwapDays,
+} from "./domain/swap-days";

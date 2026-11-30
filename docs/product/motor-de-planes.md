@@ -79,6 +79,11 @@ Cada perfil lleva `fuente`: OMS para el cardio, ACSM para la fuerza.
 - **Modo flexible.** Un cambio exige mismo grupo de equivalencia **y** que el candidato
   pertenezca al foco muscular del día. En movilidad, además, se conserva la misma fase
   (`warmup` con `warmup`, `cooldown` con `cooldown`).
+- **Reordenar días.** En modo flexible se pueden intercambiar dos días pendientes. Solo cambia
+  su orden: las prescripciones y la cobertura de cada día se conservan. Los días completados
+  no se mueven y la próxima sesión sigue siendo el primer día pendiente del orden actual. Un
+  aviso orientativo señala músculos principales repetidos entre días consecutivos, sin
+  bloquear el cambio.
 
 ### 1.4 Calentamiento y enfriamiento
 

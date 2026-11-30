@@ -1,5 +1,7 @@
 import type { EquivalenceGroup } from "~/features/exercises";
 import {
+  type DaySwapRejection,
+  type PlanDayCategory,
   type PlanExercisePrescription,
   type PlanWarning,
   type SharedDayPrescription,
@@ -66,6 +68,33 @@ export const plansText = {
   dayLabel: "Día",
   regenerate: "Crear un plan nuevo",
   change: "Cambiar",
+  swap: {
+    action: "Cambiar de día",
+    title: "Cambiar de día",
+    subtitle:
+      "Elige otro día pendiente. Solo cambia el orden: lo que hay dentro de cada día sigue igual.",
+    optionsLabel: "Otros días pendientes",
+    noOptions: "No hay otro día pendiente para intercambiar.",
+    currentLabel: "Este día",
+    targetLabel: "Lo cambias por",
+    confirmTitle: "Confirma el intercambio",
+    confirm: "Sí, intercambiar",
+    chooseAnother: "Elegir otro",
+    swapping: "Intercambiando…",
+    undo: "Deshacer",
+    undone: "Volviste al orden anterior.",
+    undoError: "No pude deshacer el cambio. Inténtalo de nuevo.",
+    error: "No pude cambiar los días. Inténtalo de nuevo.",
+    warning: (firstDay: number, secondDay: number) =>
+      `Después del cambio, los días ${firstDay} y ${secondDay} trabajan los mismos músculos seguidos; si te sientes cargado, puedes volver a cambiarlos.`,
+    errors: {
+      invalid_request: "No pude leer el cambio. Inténtalo de nuevo.",
+      strict_mode: "En modo estricto el plan es fijo, así que no puedo cambiar días.",
+      same_day: "Elige un día distinto.",
+      unknown_day: "Ese día ya no forma parte del plan.",
+      completed_day: "No puedo mover un día que ya completaste.",
+    } satisfies Record<DaySwapRejection | "invalid_request", string>,
+  },
   substituteTitle: "Cambiar ejercicio",
   substituteSubtitle:
     "Solo aparecen ejercicios del mismo tipo que puedas hacer con tu equipo y sin chocar con tus limitaciones.",
@@ -201,4 +230,32 @@ export function warningText(warning: PlanWarning): string {
     case "equipment_limited":
       return "Tu equipo limitó algunas opciones; ajusté el plan a lo que tienes.";
   }
+}
+
+/** Nombre de un día en el intercambio, con su categoría. */
+export function swapDayName(dayIndex: number, category: PlanDayCategory): string {
+  return `Día ${dayIndex + 1} · ${plansText.categories[category]}`;
+}
+
+/** Texto de la confirmación antes de intercambiar dos días. */
+export function swapConfirmText(fromDay: number, toDay: number): string {
+  return `El día ${fromDay} pasará al lugar del día ${toDay} y el día ${toDay} al del día ${fromDay}. El contenido de cada día no cambia.`;
+}
+
+/** Resumen del cambio para el aviso emergente. */
+export function swapSuccessText(fromDay: number, toDay: number): string {
+  return `Cambiaste el día ${fromDay} con el día ${toDay}.`;
+}
+
+/** Anuncio accesible con la próxima sesión ya recalculada. */
+export function swapAnnouncementText(
+  fromDay: number,
+  toDay: number,
+  nextDay: number | null,
+): string {
+  const change = swapSuccessText(fromDay, toDay);
+
+  return nextDay === null
+    ? `${change} Ya no queda ningún día pendiente.`
+    : `${change} Tu próxima sesión es el día ${nextDay}.`;
 }

@@ -87,6 +87,11 @@ hombros + core; 4 torso/pierna con variantes; 5 añade cardio). El detalle está
   la persona puede cambiar un ejercicio por otro del mismo **grupo de equivalencia**
   (caminar, trotar, saltar la cuerda, peso corporal, etc.) que además encaje en el foco
   muscular de ese día.
+- **Intercambiar días (solo flexible):** la persona puede cambiar de lugar dos días
+  pendientes. El contenido de cada día no cambia, solo su orden; los días completados no se
+  mueven. Si tras el cambio dos días consecutivos comparten un grupo muscular principal, se
+  avisa sin bloquear y se puede deshacer. La próxima sesión es el primer día pendiente según
+  el orden actual.
 
 ### 3.8 Sesión guiada
 Una pantalla por ejercicio con: nombre, músculos implicados, tips de ejecución y prevención
