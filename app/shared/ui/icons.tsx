@@ -1,5 +1,6 @@
 import {
   Alert02Icon,
+  ArrowDataTransferHorizontalIcon,
   ArrowDown01Icon,
   ArrowLeft01Icon,
   ArrowRight01Icon,
@@ -56,6 +57,10 @@ export function XIcon(props: IconProps) {
 
 export function ArrowRightIcon(props: IconProps) {
   return <HugeiconsIcon icon={ArrowRight01Icon} {...props} />;
+}
+
+export function SwapIcon(props: IconProps) {
+  return <HugeiconsIcon icon={ArrowDataTransferHorizontalIcon} {...props} />;
 }
 
 export function PlanIcon(props: IconProps) {

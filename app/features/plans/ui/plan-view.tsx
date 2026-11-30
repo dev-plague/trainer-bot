@@ -1,8 +1,19 @@
-import { Form, Link, Outlet, redirect, useLoaderData } from "react-router";
+import { useEffect, useRef, useState } from "react";
+import { Form, Link, Outlet, redirect, useFetcher, useLoaderData } from "react-router";
+import { toast } from "sonner";
+import { z } from "zod";
 
 import { common } from "~/content/common";
 import { exercisesText } from "~/content/exercises";
-import { plansText, prescriptionDetailText, prescriptionText, warningText } from "~/content/plans";
+import {
+  plansText,
+  prescriptionDetailText,
+  prescriptionText,
+  swapAnnouncementText,
+  swapDayName,
+  swapSuccessText,
+  warningText,
+} from "~/content/plans";
 import { sessionsText } from "~/content/sessions";
 import { requireReadyUser } from "~/features/onboarding";
 import { getCompletedDayIndices, getInProgressSessionForUser } from "~/features/sessions";
@@ -17,14 +28,24 @@ import {
   ExerciseTypeIcon,
   PlanIcon,
   SuccessIcon,
+  SwapIcon,
 } from "~/shared/ui/icons";
 import { PageHeader } from "~/shared/ui/page-header";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/shared/ui/tabs";
 import { getActivePlan } from "../data/active-plan";
+import { swapPlanDays } from "../data/swap-days";
 import { sharedDayPrescription } from "../domain/day-summary";
 import { estimatePrescriptionMinutes } from "../domain/generate";
+import { nextPendingDay, toSwapDays } from "../domain/swap-days";
 import type { Route } from "./+types/plan-view";
 import { RirHelp } from "./rir-help";
+import { SwapDaysSheet } from "./swap-days-sheet";
+
+const swapRequestSchema = z.object({
+  intent: z.literal("swap"),
+  fromDayId: z.uuid(),
+  toDayId: z.uuid(),
+});
 
 export function meta() {
   return [{ title: `${plansText.planTitle} · ${common.appName}` }];
@@ -43,13 +64,35 @@ export async function loader({ request }: Route.LoaderArgs) {
     getCompletedDayIndices(session.user.id, activePlan.id),
   ]);
 
-  return { plan: activePlan, inProgress, completedDays };
+  return {
+    plan: activePlan,
+    inProgress,
+    completedDays,
+    swapDays: toSwapDays(activePlan.days, completedDays),
+  };
+}
+
+export async function action({ request }: Route.ActionArgs) {
+  const { session } = await requireReadyUser(request, "/plan");
+  const formData = await request.formData();
+  const parsed = swapRequestSchema.safeParse({
+    intent: formData.get("intent"),
+    fromDayId: formData.get("fromDayId"),
+    toDayId: formData.get("toDayId"),
+  });
+
+  if (!parsed.success) {
+    return { ok: false as const, reason: "invalid_request" as const };
+  }
+
+  return swapPlanDays(session.user.id, parsed.data.fromDayId, parsed.data.toDayId);
 }
 
 export default function PlanView() {
-  const { plan, inProgress, completedDays } = useLoaderData<typeof loader>();
+  const { plan, inProgress, completedDays, swapDays } = useLoaderData<typeof loader>();
   const completed = new Set(completedDays);
-  const nextDay = plan.days.find((day) => !completed.has(day.dayIndex));
+  const nextPending = nextPendingDay(swapDays);
+  const nextDay = nextPending ? plan.days.find((day) => day.id === nextPending.id) : undefined;
   const featuredDay = inProgress
     ? plan.days.find((day) => day.dayIndex === inProgress.dayIndex)
     : nextDay;
@@ -57,9 +100,75 @@ export default function PlanView() {
     featuredDay?.exercises.find((exercise) => exercise.prescription.kind !== "mobility") ??
     featuredDay?.exercises[0];
   const weekComplete = !inProgress && !nextDay;
+  const pendingCount = swapDays.filter((day) => !day.completed).length;
+  const canSwap = plan.mode === "flexible" && pendingCount > 1;
+  const [swapFromId, setSwapFromId] = useState<string | null>(null);
+  const [announcement, setAnnouncement] = useState("");
+  const swapFetcher = useFetcher<typeof action>();
+  const handledSwapData = useRef<typeof swapFetcher.data>(undefined);
+  const undoing = useRef(false);
+  const swapping = swapFetcher.state !== "idle";
+
+  useEffect(() => {
+    const data = swapFetcher.data;
+
+    if (!data || data === handledSwapData.current) return;
+
+    handledSwapData.current = data;
+
+    if (undoing.current) {
+      undoing.current = false;
+
+      if (data.ok) {
+        toast.success(plansText.swap.undone);
+        setAnnouncement(plansText.swap.undone);
+      } else {
+        toast.error(plansText.swap.undoError);
+      }
+
+      return;
+    }
+
+    if (!data.ok) {
+      toast.error(plansText.swap.errors[data.reason] ?? plansText.swap.error);
+      return;
+    }
+
+    const message = swapSuccessText(data.fromDayIndex + 1, data.toDayIndex + 1);
+    const warning = data.warning
+      ? plansText.swap.warning(data.warning[0] + 1, data.warning[1] + 1)
+      : undefined;
+
+    toast.success(message, {
+      description: warning,
+      action: {
+        label: plansText.swap.undo,
+        onClick: () => {
+          undoing.current = true;
+          swapFetcher.submit(
+            { intent: "swap", fromDayId: data.toId, toDayId: data.fromId },
+            { method: "post", action: "/plan" },
+          );
+        },
+      },
+      duration: 8000,
+    });
+
+    setAnnouncement(
+      swapAnnouncementText(
+        data.fromDayIndex + 1,
+        data.toDayIndex + 1,
+        data.nextPendingDayIndex === null ? null : data.nextPendingDayIndex + 1,
+      ),
+    );
+    setSwapFromId(null);
+  }, [swapFetcher.data, swapFetcher.submit]);
 
   return (
     <div className="space-y-8">
+      <p className="sr-only" role="status" aria-live="polite">
+        {announcement}
+      </p>
       <PageHeader
         eyebrow={common.appName}
         title={plansText.planTitle}
@@ -223,7 +332,7 @@ export default function PlanView() {
             <TabsContent key={day.dayIndex} value={`day-${day.dayIndex}`} className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                 <h2 className="text-sm font-semibold">{plansText.categories[day.category]}</h2>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   {isCompleted ? (
                     <Badge variant="secondary" className="gap-1">
                       <CheckIcon size={12} />
@@ -232,6 +341,18 @@ export default function PlanView() {
                   ) : null}
                   <Badge variant="outline">{plansText.exercisesCount(day.exercises.length)}</Badge>
                   {hasStrength ? <RirHelp /> : null}
+                  {canSwap && !isCompleted ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setSwapFromId(day.id)}
+                      aria-label={`${plansText.swap.action}: ${swapDayName(day.dayIndex, day.category)}`}
+                    >
+                      <SwapIcon size={16} />
+                      {plansText.swap.action}
+                    </Button>
+                  ) : null}
                 </div>
               </div>
 
@@ -327,6 +448,21 @@ export default function PlanView() {
       </div>
 
       <Outlet />
+
+      <SwapDaysSheet
+        key={swapFromId ?? "closed"}
+        fromDayId={swapFromId}
+        days={swapDays}
+        mode={plan.mode}
+        submitting={swapping}
+        onClose={() => setSwapFromId(null)}
+        onConfirm={(fromDayId, toDayId) => {
+          swapFetcher.submit(
+            { intent: "swap", fromDayId, toDayId },
+            { method: "post", action: "/plan" },
+          );
+        }}
+      />
     </div>
   );
 }
