@@ -1,5 +1,6 @@
 export const common = {
   appName: "Trainerbot",
+  back: "Atrás",
   greetings: {
     hello: "Hola",
     morning: "Buenos días",

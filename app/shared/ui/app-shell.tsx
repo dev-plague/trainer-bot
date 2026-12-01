@@ -1,8 +1,11 @@
-import { NavLink, Outlet } from "react-router";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router";
 
+import { common } from "~/content/common";
+import { useFullscreen } from "~/shared/lib/use-fullscreen";
 import { cn } from "~/shared/lib/utils";
+import { Button } from "./button";
 import { FullscreenToggle } from "./fullscreen-toggle";
-import { AccountIcon, BmiIcon, PlanIcon, SettingsIcon } from "./icons";
+import { AccountIcon, BmiIcon, ChevronLeftIcon, PlanIcon, SettingsIcon } from "./icons";
 import { BrandMark } from "./page-header";
 
 const NAV_ITEMS = [
@@ -14,6 +17,8 @@ const NAV_ITEMS = [
 export default function AppShell() {
   return (
     <div className="min-h-dvh">
+      <MobileFullscreenBar />
+
       <header className="sticky top-0 z-30 hidden border-b border-border/70 bg-background/85 backdrop-blur md:block">
         <div className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between px-6">
           <NavLink to="/plan" className="flex items-center gap-3">
@@ -99,5 +104,48 @@ export default function AppShell() {
         </div>
       </nav>
     </div>
+  );
+}
+
+/**
+ * En pantalla completa, el navegador móvil esconde sus barras y su botón atrás
+ * sale del modo en lugar de navegar. Esta barra da al móvil una navegación
+ * propia (atrás y salir) mientras dura la pantalla completa.
+ */
+function MobileFullscreenBar() {
+  const { active } = useFullscreen();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  if (!active) {
+    return null;
+  }
+
+  const goBack = () => {
+    if (location.key === "default") {
+      navigate("/plan");
+      return;
+    }
+
+    navigate(-1);
+  };
+
+  return (
+    <header className="sticky top-0 z-30 border-b border-border/70 bg-background/90 pt-[env(safe-area-inset-top)] backdrop-blur md:hidden">
+      <div className="flex h-14 items-center justify-between px-2">
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          onClick={goBack}
+          aria-label={common.back}
+          title={common.back}
+        >
+          <ChevronLeftIcon size={20} />
+        </Button>
+        <span className="text-sm font-semibold tracking-tight">{common.appName}</span>
+        <FullscreenToggle />
+      </div>
+    </header>
   );
 }
