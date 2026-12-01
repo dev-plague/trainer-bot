@@ -7,6 +7,7 @@ import { common } from "~/content/common";
 import { settingsText } from "~/content/settings";
 import { Button } from "~/shared/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/shared/ui/card";
+import { FullscreenToggle } from "~/shared/ui/fullscreen-toggle";
 import { ArrowRightIcon, BmiIcon, PlanIcon } from "~/shared/ui/icons";
 import { PageHeader } from "~/shared/ui/page-header";
 import { requireCompleteProfile } from "../data/guards";
@@ -115,6 +116,7 @@ export default function Settings() {
           <span className="flex-1 text-sm font-medium">{settingsText.accountLink}</span>
           <ArrowRightIcon size={16} className="text-muted-foreground" />
         </Link>
+        <FullscreenToggle layout="row" />
       </nav>
     </div>
   );

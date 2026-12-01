@@ -6,6 +6,12 @@ export const common = {
     afternoon: "Buenas tardes",
     evening: "Buenas noches",
   },
+  fullscreen: {
+    enter: "Pantalla completa",
+    exit: "Salir de pantalla completa",
+    enterHint: "Sin barras del navegador",
+    exitHint: "Vista normal",
+  },
   errors: {
     errorTitle: "Error",
     unexpectedTitle: "Algo salió mal",
