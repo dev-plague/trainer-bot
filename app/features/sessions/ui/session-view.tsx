@@ -26,6 +26,7 @@ import { Badge } from "~/shared/ui/badge";
 import { Button } from "~/shared/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/shared/ui/card";
 import { ExerciseTypeBadge, MuscleBadges } from "~/shared/ui/exercise-meta";
+import { FullscreenToggle } from "~/shared/ui/fullscreen-toggle";
 import { AlertIcon, SuccessIcon } from "~/shared/ui/icons";
 import { Progress } from "~/shared/ui/progress";
 import { discardFreeSession } from "../data/free-session";
@@ -172,9 +173,12 @@ export default function SessionView() {
               />
             ) : null}
           </div>
-          <span className="text-muted-foreground">
-            {sessionsText.progress(currentIndex + 1, state.total)}
-          </span>
+          <div className="flex items-center gap-1">
+            <span className="text-muted-foreground">
+              {sessionsText.progress(currentIndex + 1, state.total)}
+            </span>
+            <FullscreenToggle />
+          </div>
         </div>
         <Progress
           value={progress.percent}

@@ -17,6 +17,8 @@ import {
   Dumbbell01Icon,
   HelpCircleIcon,
   Logout01Icon,
+  MaximizeScreenIcon,
+  MinimizeScreenIcon,
   Settings01Icon,
   ShoulderIcon,
   Tick02Icon,
@@ -81,6 +83,14 @@ export function SettingsIcon(props: IconProps) {
 
 export function LogoutIcon(props: IconProps) {
   return <HugeiconsIcon icon={Logout01Icon} {...props} />;
+}
+
+export function FullscreenIcon(props: IconProps) {
+  return <HugeiconsIcon icon={MaximizeScreenIcon} {...props} />;
+}
+
+export function ExitFullscreenIcon(props: IconProps) {
+  return <HugeiconsIcon icon={MinimizeScreenIcon} {...props} />;
 }
 
 export function AlertIcon(props: IconProps) {

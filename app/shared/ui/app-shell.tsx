@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from "react-router";
 
 import { cn } from "~/shared/lib/utils";
+import { FullscreenToggle } from "./fullscreen-toggle";
 import { AccountIcon, BmiIcon, PlanIcon, SettingsIcon } from "./icons";
 import { BrandMark } from "./page-header";
 
@@ -52,6 +53,7 @@ export default function AppShell() {
             >
               <SettingsIcon size={18} />
             </NavLink>
+            <FullscreenToggle />
           </nav>
         </div>
       </header>
