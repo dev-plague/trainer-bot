@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useReducer, useState } from "react";
+import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { Form, Link, redirect, useFetcher, useLoaderData, useNavigate } from "react-router";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -11,6 +11,7 @@ import { plansText, prescriptionText } from "~/content/plans";
 import { sessionsText } from "~/content/sessions";
 import { requireReadyUser } from "~/features/onboarding";
 import { estimatePrescriptionMinutes } from "~/features/plans";
+import { playSound, useSoundPrimer } from "~/shared/lib/sounds";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -108,6 +109,16 @@ export default function SessionView() {
   const navigate = useNavigate();
   const [rest, setRest] = useState<RestTimer | null>(null);
   const clearRest = useCallback(() => setRest(null), []);
+
+  useSoundPrimer();
+
+  useEffect(() => {
+    const result = fetcher.data;
+
+    if (result?.ok && "sessionDone" in result && result.sessionDone) {
+      playSound("session-end");
+    }
+  }, [fetcher.data]);
 
   useEffect(() => {
     const result = fetcher.data;
@@ -371,7 +382,10 @@ function RestBanner({ rest, onDone }: { rest: RestTimer; onDone: () => void }) {
   const ratio = restElapsedRatio(rest, now);
 
   useEffect(() => {
-    if (remaining <= 0) onDone();
+    if (remaining <= 0) {
+      playSound("rest-end");
+      onDone();
+    }
   }, [remaining, onDone]);
 
   return (
@@ -397,6 +411,8 @@ function RestBanner({ rest, onDone }: { rest: RestTimer; onDone: () => void }) {
 function HoldCountdown({ seconds }: { seconds: number }) {
   const [endsAt, setEndsAt] = useState<number | null>(null);
   const [, tick] = useReducer((value: number) => value + 1, 0);
+  const finished = useRef(false);
+  const remaining = endsAt === null ? null : Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
 
   useEffect(() => {
     if (endsAt === null) return;
@@ -405,6 +421,13 @@ function HoldCountdown({ seconds }: { seconds: number }) {
 
     return () => window.clearInterval(id);
   }, [endsAt]);
+
+  useEffect(() => {
+    if (remaining !== 0 || finished.current) return;
+
+    finished.current = true;
+    playSound("hold-end");
+  }, [remaining]);
 
   if (endsAt === null) {
     return (
@@ -419,16 +442,16 @@ function HoldCountdown({ seconds }: { seconds: number }) {
     );
   }
 
-  const remaining = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+  const left = remaining ?? 0;
 
   return (
     <div className="space-y-2 rounded-xl border bg-muted/50 p-4 text-center">
       <p className="text-xs font-semibold tracking-[0.1em] uppercase">{sessionsText.holdTitle}</p>
       <p aria-hidden="true" className="text-3xl font-semibold tabular-nums">
-        {formatClock(remaining)}
+        {formatClock(left)}
       </p>
       <p role="status" className="text-xs leading-relaxed text-muted-foreground">
-        {remaining > 0 ? sessionsText.holdBody(seconds) : sessionsText.holdDone}
+        {left > 0 ? sessionsText.holdBody(seconds) : sessionsText.holdDone}
       </p>
     </div>
   );
