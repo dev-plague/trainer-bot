@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "~/shared/ui/card";
 import { FullscreenToggle } from "~/shared/ui/fullscreen-toggle";
 import { ArrowRightIcon, BmiIcon, PlanIcon } from "~/shared/ui/icons";
 import { PageHeader } from "~/shared/ui/page-header";
+import { SoundToggle } from "~/shared/ui/sound-toggle";
 import { requireCompleteProfile } from "../data/guards";
 import { saveProfile } from "../data/profile";
 import { profileSetupSchema } from "../domain/profile";
@@ -117,6 +118,7 @@ export default function Settings() {
           <ArrowRightIcon size={16} className="text-muted-foreground" />
         </Link>
         <FullscreenToggle layout="row" />
+        <SoundToggle />
       </nav>
     </div>
   );

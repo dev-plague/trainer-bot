@@ -13,6 +13,10 @@ export const common = {
     enterHint: "Sin barras del navegador",
     exitHint: "Vista normal",
   },
+  sounds: {
+    title: "Sonidos",
+    description: "Avisos suaves al terminar el descanso, la cuenta o la sesión.",
+  },
   errors: {
     errorTitle: "Error",
     unexpectedTitle: "Algo salió mal",

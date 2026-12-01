@@ -24,6 +24,8 @@ import {
   Tick02Icon,
   Timer01Icon,
   UserIcon,
+  VolumeHighIcon,
+  VolumeOffIcon,
   WalkingIcon,
   Yoga01Icon,
 } from "@hugeicons/core-free-icons";
@@ -103,6 +105,14 @@ export function SuccessIcon(props: IconProps) {
 
 export function HelpIcon(props: IconProps) {
   return <HugeiconsIcon icon={HelpCircleIcon} {...props} />;
+}
+
+export function SoundOnIcon(props: IconProps) {
+  return <HugeiconsIcon icon={VolumeHighIcon} {...props} />;
+}
+
+export function SoundOffIcon(props: IconProps) {
+  return <HugeiconsIcon icon={VolumeOffIcon} {...props} />;
 }
 
 export function TimerIcon(props: IconProps) {
