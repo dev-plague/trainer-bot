@@ -54,8 +54,8 @@ tamaño importa más adelante, se separa un target de migración.
 ## 3. Migraciones y seed
 
 - Las migraciones se aplican **antes** de arrancar la versión nueva: `bun run db:migrate`
-  (hoy hay 11 migraciones, `0000`–`0010`).
-- El seed del catálogo (52 entradas) es idempotente y se corre una vez por entorno:
+  (hoy hay 12 migraciones, `0000`–`0011`).
+- El seed del catálogo (64 entradas) es idempotente y se corre una vez por entorno:
   `bun run db:seed`. Vuelve a correrse solo cuando cambie el catálogo.
 - Nunca se edita la base a mano. Todo cambio de esquema va en `drizzle/`.
 
@@ -89,6 +89,10 @@ docker run --rm --env-file .env.production trainerbot bun run db:seed
 - Generar un plan y empezar una sesión funciona contra la base real, y la sesión se reanuda al
   recargar.
 - Los logs no muestran tracebacks ni contraseñas.
+- El manifiesto responde en `/manifest.webmanifest`, los íconos en `/icons/` y el
+  `apple-touch-icon.png` en la raíz. Chrome/Edge deben ofrecer «Instalar app» y abrirla en
+  modo `standalone`; en iOS se usa «Compartir → Añadir a pantalla de inicio».
+- No hay service worker: la app instalada no funciona sin conexión, y es deliberado.
 
 ## 6. HTTPS, cookies y HSTS
 
