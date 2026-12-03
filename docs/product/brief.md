@@ -192,6 +192,20 @@ Reglas que no se negocian:
 - La generación es determinista y guarda en el plan el resumen del feedback y la palanca
   aplicada. `engine_version` sube con cada cambio de reglas.
 
+### 3.16 Tu progreso
+
+- Desde la pantalla del plan se abre una vista simple de progreso. No añade otra pestaña a la
+  barra inferior.
+- Muestra las últimas 8 semanas con sesiones del plan completadas frente a las planificadas y
+  las sesiones libres aparte; además, el total de sesiones completadas.
+- La semana empieza el lunes a las 00:00 en la **zona horaria de la persona**. Las
+  planificadas son las del plan vigente al cierre de cada semana; una sesión completada cuenta
+  aunque el plan se haya regenerado a mitad de semana.
+- Las sesiones descartadas no cuentan. Las barras son CSS, sin librería de gráficos.
+- Tono honesto y sin juicio: «Esta semana llevas 2 de 3». Nada de rachas, medallas,
+  comparaciones ni mensajes de culpa. Estado vacío amable.
+- Se deriva de `workout_session`; no se duplica el historial en otra tabla.
+
 ## 4. Catálogo de ejercicios
 
 - Curado a mano, en base de datos, con seed versionado en git.

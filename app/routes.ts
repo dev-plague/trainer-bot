@@ -16,6 +16,7 @@ export default [
     route("plan/nuevo", "features/plans/ui/plan-form.tsx"),
     route("plan/renovar", "features/plans/ui/renew-plan.tsx"),
     route("plan/ajustar", "features/plans/ui/adjust-plan.tsx"),
+    route("progreso", "features/plans/ui/progress-view.tsx"),
     route("plan/libre", "features/plans/ui/free-session.tsx"),
     route("ejercicios/:slug", "features/exercises/ui/exercise-detail.tsx"),
     route("cuenta", "features/auth/ui/account.tsx"),

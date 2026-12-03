@@ -254,6 +254,15 @@ Descartar una sesión —del plan o libre— la deja en `abandoned`; **no** borr
 finalización solo miran `status = 'completed'`, así que el día vuelve a ser «la próxima
 sesión» y sigue disponible para intercambiarse.
 
+**Semanas del historial.** El historial no se guarda en una tabla aparte: se deriva de
+`workout_session`. La semana empieza el **lunes a las 00:00 en la zona horaria IANA de la
+persona** (por defecto `America/Bogota` si no se puede resolver). Una sesión se asigna a la
+semana de la fecha local de su `completed_at`. Las sesiones planificadas de cada semana salen
+de `plan.days_per_week` del plan que estaba vigente al cierre de esa semana, aunque después
+se haya archivado; por eso el historial conserva los planes archivados. Las sesiones
+`abandoned` o `in_progress` no cuentan, y las libres se muestran aparte. El total de sesiones
+completadas se calcula sobre `workout_session`, sin duplicar datos.
+
 ### `exercise_log`
 
 | Campo | Tipo | Notas |

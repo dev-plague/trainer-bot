@@ -23,6 +23,7 @@ import {
   swapSuccessText,
   warningText,
 } from "~/content/plans";
+import { progressText } from "~/content/progress";
 import { sessionsText } from "~/content/sessions";
 import { requireReadyUser } from "~/features/onboarding";
 import {
@@ -506,6 +507,9 @@ export default function PlanView() {
       </Tabs>
 
       <div className="space-y-2">
+        <Button asChild variant="outline" className="w-full">
+          <Link to="/progreso">{progressText.title}</Link>
+        </Button>
         <div className="grid gap-2 sm:grid-cols-2">
           <Button asChild variant="outline" className="justify-between">
             <Link to="/plan/ajustar">{plansText.regeneration.adjustAction}</Link>
