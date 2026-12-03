@@ -17,7 +17,7 @@ export const MIN_SESSION_MINUTES = 20;
 export const MAX_SESSION_MINUTES = 120;
 
 /** Subir esta versión cuando cambien perfiles, reglas o el catálogo que usa el motor. */
-export const ENGINE_VERSION = "4";
+export const ENGINE_VERSION = "5";
 
 export const planRequestSchema = z.object({
   goal: z.enum(PLAN_GOALS),
@@ -37,6 +37,10 @@ export const PLAN_WARNING_CODES = [
   "missing_mobility",
   "session_too_short",
   "equipment_limited",
+  "discomfort_regression",
+  "discomfort_excluded",
+  "progression_applied",
+  "no_progression",
 ] as const;
 export type PlanWarningCode = (typeof PLAN_WARNING_CODES)[number];
 

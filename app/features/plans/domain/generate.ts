@@ -34,6 +34,13 @@ export type CandidateExercise = {
   measure: ExerciseMeasure;
   contraindications: string[];
   isComplex: boolean;
+  /** Regresión del catálogo, si existe. La usa la progresión por molestias. */
+  regressionSlug?: string | null;
+};
+
+export type GenerateOptions = {
+  /** Rota la variante A/B sin cambiar el volumen. */
+  variantOffset?: number;
 };
 
 export const WARMUP_MINUTES = 5;
@@ -66,10 +73,12 @@ const MAX_CARDIO_MINUTES = 20;
 export function generatePlan(
   request: PlanRequest,
   catalog: readonly CandidateExercise[],
+  options: GenerateOptions = {},
 ): GeneratedPlan {
   const profile = profileFor(request.goal, request.level);
   const warnings: PlanWarning[] = [];
   const templates = templatesForDays(request.daysPerWeek);
+  const variantOffset = options.variantOffset ?? 0;
   const hasDedicatedCardio = templates.some((template) => template.category === "cardio");
   const cardioBudget = Math.max(
     0,
@@ -82,7 +91,7 @@ export function generatePlan(
     const day = buildDay(
       dayIndex,
       // En 4 días, A y B del mismo bloque comparten índice de variante.
-      request.daysPerWeek === 4 ? Math.floor(dayIndex / 2) : dayIndex,
+      (request.daysPerWeek === 4 ? Math.floor(dayIndex / 2) : dayIndex) + variantOffset,
       template,
       request,
       profile,

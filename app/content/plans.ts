@@ -68,6 +68,53 @@ export const plansText = {
   dayLabel: "Día",
   regenerate: "Crear un plan nuevo",
   change: "Cambiar",
+  regeneration: {
+    adjustAction: "Ajustar mi plan",
+    renewAction: "Renovar plan",
+    renewSuggested: "Ya toca revisarlo",
+    renewWait: (days: number) => `Podrás renovar en ${days} ${days === 1 ? "día" : "días"}.`,
+    renewTitle: "Renovar plan",
+    renewSubtitle:
+      "Reviso cómo te fue en las sesiones del plan y cambio una sola cosa para las próximas semanas.",
+    adjustTitle: "Ajustar mi plan",
+    adjustSubtitle:
+      "Cambia objetivo, días, minutos, lugar, equipo o limitaciones. Genero un plan nuevo y conservo tu historial.",
+    feedbackSummary: (answered: number) =>
+      answered === 0
+        ? "Todavía no hay feedback de sesiones del plan."
+        : `Feedback de ${answered} ${answered === 1 ? "sesión" : "sesiones"}.`,
+    majority: {
+      easy: "La mayoría fueron fáciles.",
+      just_right: "La mayoría fueron justas.",
+      too_hard: "La mayoría fueron muy duras.",
+      none: "Sin respuestas de dureza.",
+    },
+    lever: {
+      sets: "+1 serie",
+      rir: "−1 RIR",
+      variant: "una variante más exigente",
+      reps: "la parte alta del rango de repeticiones",
+      none: "sin subir el volumen",
+    },
+    rotation: "Roto las variantes A/B sin subir volumen.",
+    excluded: (name: string) => `Quito ${name} por molestia repetida.`,
+    regressed: (from: string, to: string) => `Cambio ${from} por ${to} por molestia repetida.`,
+    noChanges: "El plan candidato es igual al anterior.",
+    previewTitle: "Así cambiaría tu plan",
+    previewBody:
+      "Revisa los cambios antes de confirmar. El plan anterior se archiva y tu historial no se toca.",
+    confirm: "Crear plan nuevo",
+    confirming: "Creando plan…",
+    cancel: "Cancelar",
+    limitationsNotice:
+      "El filtro de contraindicaciones es aproximado, no clínico. Si hay una lesión, consulta a un especialista antes de entrenar.",
+    saved: "Plan renovado. El anterior queda archivado.",
+    error: "No pude generar el plan. Inténtalo de nuevo.",
+    dayChanges: (day: number) => `Día ${day}`,
+    changeAdded: (name: string) => `Entra ${name}.`,
+    changeRemoved: (name: string) => `Sale ${name}.`,
+    changeChanged: (name: string, from: string, to: string) => `${name}: de ${from} a ${to}.`,
+  },
   swap: {
     action: "Cambiar de día",
     title: "Cambiar de día",
@@ -229,6 +276,20 @@ export function warningText(warning: PlanWarning): string {
       return `El día ${warning.detail ?? ""} quedó corto: menos de 10 minutos de trabajo.`;
     case "equipment_limited":
       return "Tu equipo limitó algunas opciones; ajusté el plan a lo que tienes.";
+    case "discomfort_regression":
+      return `La molestia en ${warning.detail ?? "un ejercicio"} se repitió; lo cambié por una versión más fácil.`;
+    case "discomfort_excluded":
+      return `Quité ${warning.detail ?? "un ejercicio"} porque la molestia se repitió. Si es dolor, consulta a un especialista.`;
+    case "progression_applied":
+      return `Subí un poco la exigencia: ${
+        plansText.regeneration.lever[
+          (warning.detail as keyof typeof plansText.regeneration.lever) ?? "none"
+        ]
+      }.`;
+    case "no_progression":
+      return warning.detail === "too_hard"
+        ? "No subí la exigencia: la mayoría de las sesiones fueron muy duras."
+        : "No subí la exigencia: ya estás en el tope de tu perfil.";
   }
 }
 

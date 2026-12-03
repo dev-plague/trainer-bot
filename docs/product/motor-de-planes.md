@@ -1,7 +1,7 @@
 # Motor de planes — reglas de dominio
 
-> **Estado:** vigente · **Fecha:** 2026-11-30 · **Decisión:** dev-plague · **Issue:** #55,
-> actualizado por #85 y #96
+> **Estado:** vigente · **Fecha:** 2026-12-03 · **Decisión:** dev-plague · **Issue:** #55,
+> actualizado por #85, #96 y #108
 >
 > Documento canónico de los perfiles, la segmentación, la movilidad y la cascada del motor. El
 > brief (§3.11) lo resume y enlaza; el [ADR 0003](../adr/0003-perfiles-del-motor.md) explica por
@@ -142,6 +142,44 @@ es la próxima sesión; se guarda como una sesión aparte, con `kind = free`.
   en CI si falta una combinación. Los ejercicios nuevos llevan `fuente`.
 - **Isométricos.** Se prescriben por tiempo, nunca por repeticiones.
 
+### 1.6 Progresión y regeneración manual
+
+Renovar y Ajustar son acciones **manuales**; el motor nunca regenera solo. Renovar usa el
+feedback de las sesiones completadas del plan activo; Ajustar usa los datos editados por la
+persona y no aplica una palanca de progresión. Los dos comparten el mismo generador, la
+cascada de equipo, la movilidad y las reglas de seguridad.
+
+- **Disponibilidad.** Renovar se abre a los **14 días** desde `plan.created_at`; a los **28**
+  la UI sugiere revisarlo. Ajustar está siempre disponible.
+- **Evidencia.** Solo cuentan las sesiones `kind = 'plan'` y `status = 'completed'` del plan
+  activo que tengan feedback. Las sesiones sin feedback no cuentan como respuesta.
+- **Mayoría de dureza.** Fácil → aplica una palanca; justo → rota variantes A/B sin subir
+  volumen; muy duro → no progresa; sin feedback → rota A/B. En empate gana la opción más
+  conservadora: muy duro > justo > fácil.
+- **Molestias.** Si un mismo ejercicio aparece con molestia en **2 o más sesiones** del plan
+  actual, el plan nuevo usa su regresión si existe y es compatible; si no, lo excluye. En
+  ambos casos no aplica palanca y emite `discomfort_regression` o `discomfort_excluded`.
+- **Una sola palanca por renovación**, en este orden:
+  1. **+1 serie** por ejercicio de fuerza o isométrico, hasta `profile.sets.max` y respetando
+     el tiempo de la sesión.
+  2. **−1 RIR** por ejercicio de fuerza, sin bajar de 2 ni de `profile.rir.min`.
+  3. **Variante más exigente** del mismo grupo de equivalencia, si su nivel no supera el de la
+     persona y el ejercicio es compatible con lugar, equipo y limitaciones.
+  4. **Parte alta del rango de repeticiones**: `{min: ceil((min + max) / 2), max}`.
+  Si la palanca elegida no cambia nada, se prueba la siguiente; nunca se aplican dos.
+- **Rotación A/B.** Cambia la variante determinista de cada día sin tocar series, RIR ni
+  repeticiones.
+- **Snapshot.** El plan guarda `source_plan_id`, `regeneration_kind` y
+  `progression_snapshot` con el resumen del feedback, la mayoría, la palanca real, la rotación,
+  las exclusiones/regresiones y los avisos. `engine_version` sube a **5**.
+- **Transacción.** Al confirmar se archiva el plan activo y se crea el nuevo en la misma
+  transacción. Los planes y las sesiones antiguas no se reescriben.
+
+Los valores (14/28 días, +1 serie, −1 RIR, umbral de 2 molestias) son **provisionales** y se
+revisan con un profesional antes del lanzamiento junto con el resto de los perfiles. La
+progresión por volumen/intensidad se apoya en ACSM, *Guidelines for Exercise Testing and
+Prescription*, 11.ª ed.; el marco general de actividad física, en la OMS (2020).
+
 ## 2. El equipo disponible no alcanza para completar un día
 
 ### 2.1 Invariante del catálogo
@@ -214,6 +252,8 @@ tono cercano y sincero de Trainerbot. Ejemplo:
   bloquea.
 - Sesión libre: no toca `plan_day` y las consultas de finalización del plan solo miran
   sesiones `kind = 'plan'`.
+- Progresión: cada palanca por separado, topes del perfil, caso «muy duro», exclusión o
+  regresión por molestia, determinismo y diferencia entre Renovar y Ajustar.
 
 ## 4. Pendientes
 

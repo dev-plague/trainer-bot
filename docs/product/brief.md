@@ -176,6 +176,22 @@ Reglas que no se negocian:
 - Es dato de salud: se explica en el consentimiento `health_data` (v2), se guarda solo para el
   plan y su ajuste y se borra con la cuenta.
 
+### 3.15 Renovar y ajustar el plan
+
+- **Renovar** es manual y usa el feedback de las sesiones completadas. Se abre a los 14 días
+  y la app sugiere revisarlo a los 28. Aplica una sola palanca de progresión (+1 serie, −1 RIR,
+  una variante más exigente o la parte alta de las repeticiones), nunca por encima del perfil.
+- **Ajustar** permite editar objetivo, días, minutos, lugar, equipo y limitaciones y regenerar.
+  No aplica una palanca de progresión; si se añaden limitaciones, avisa de que el filtro de
+  contraindicaciones es aproximado y no clínico.
+- Una mayoría de sesiones «muy duras» o una molestia repetida no progresa; la molestia repetida
+  excluye el ejercicio o propone su regresión. Nunca se dan ejercicios complejos a
+  principiantes.
+- Antes de confirmar se muestra qué cambia respecto al plan anterior. El plan anterior se
+  archiva y el nuevo se crea en la misma transacción; el historial y las sesiones no se tocan.
+- La generación es determinista y guarda en el plan el resumen del feedback y la palanca
+  aplicada. `engine_version` sube con cada cambio de reglas.
+
 ## 4. Catálogo de ejercicios
 
 - Curado a mano, en base de datos, con seed versionado en git.

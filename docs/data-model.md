@@ -1,7 +1,7 @@
 # Modelo de datos inicial
 
 > **Estado:** implementado · **Issue:** #2 · **Implementación:**
-> `app/features/*/data/schema.ts` y las migraciones de `drizzle/` (`0000`–`0012`). Este
+> `app/features/*/data/schema.ts` y las migraciones de `drizzle/` (`0000`–`0013`). Este
 > documento no contiene SQL.
 
 Diseño del MVP según el brief (§3). El objetivo es que quepa en PostgreSQL sin tablas de más
@@ -194,11 +194,18 @@ Sin `source` no hay ejercicio. El seed es un archivo versionado en git.
 | `inputs_snapshot` | jsonb | Copia de las entradas del formulario |
 | `engine_version` | text | Permite saber con qué reglas se generó |
 | `warnings` | jsonb | Avisos tipados del motor (`missing_pattern`, `session_too_short`…) |
+| `source_plan_id` | text FK → `plan.id`, nullable | Linaje de una regeneración; `ON DELETE SET NULL` |
+| `regeneration_kind` | enum `renew` / `adjust`, nullable | Puerta de entrada de la regeneración |
+| `progression_snapshot` | jsonb, nullable | Feedback, mayoría, palanca, rotación, exclusiones y avisos |
 | `created_at` | timestamptz | |
 
 `inputs_snapshot` y `engine_version` son la decisión importante: un plan es un documento
 generado, no una vista recalculada. Si cambian las reglas, los planes viejos siguen siendo
-legibles.
+legibles. `progression_snapshot` guarda la evidencia exacta de una regeneración para que la
+vista previa y el plan guardado sean auditables; no se recalcula después.
+
+Al regenerar, el plan activo pasa a `archived` y el nuevo se crea en la misma transacción.
+`source_plan_id` apunta al anterior; los planes y sesiones antiguos no se reescriben.
 
 ### `plan_day`
 
