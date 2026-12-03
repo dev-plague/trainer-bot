@@ -23,7 +23,7 @@ import {
   recentMusclesFor,
 } from "~/features/plans";
 import {
-  discardFreeSession,
+  discardSession,
   getInProgressFreeSessionForUser,
   getRecentTraining,
   startFreeSession,
@@ -117,7 +117,7 @@ export async function action({ request }: Route.ActionArgs) {
       return { ok: false as const, reason: "invalid" as const };
     }
 
-    const discarded = await discardFreeSession(session.user.id, parsed.data.sessionId);
+    const discarded = await discardSession(session.user.id, parsed.data.sessionId);
 
     return discarded
       ? { ok: true as const, intent: "discarded" as const }

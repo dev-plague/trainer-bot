@@ -135,21 +135,3 @@ export async function startFreeSession(
 
   return sessionId;
 }
-
-/** Descarta una sesión libre sin borrar el rastro; deja de aparecer como activa. */
-export async function discardFreeSession(userId: string, sessionId: string): Promise<boolean> {
-  const rows = await db
-    .update(workoutSession)
-    .set({ status: "abandoned" })
-    .where(
-      and(
-        eq(workoutSession.id, sessionId),
-        eq(workoutSession.userId, userId),
-        eq(workoutSession.kind, "free"),
-        eq(workoutSession.status, "in_progress"),
-      ),
-    )
-    .returning({ id: workoutSession.id });
-
-  return rows.length > 0;
-}

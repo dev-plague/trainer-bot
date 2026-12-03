@@ -102,6 +102,9 @@ de lesiones, series y repeticiones (o tiempo en segundos para isométricos), y u
 - La sesión abre con un calentamiento de 5 min y cierra con un enfriamiento de 5 min, ambos
   con pasos de movilidad reales. Se recomiendan y se pueden omitir; el motor no los elimina.
 - El progreso de la sesión se guarda para poder retomarla.
+- Salir de la pantalla **no** descarta la sesión: se puede continuar luego. Descartar es una
+  acción explícita, con confirmación. En una sesión del plan, descartarla deja el día
+  pendiente, no lo cuenta para la semana y conserva en el historial lo que ya se hizo.
 
 ### 3.9 Alternativa para ejercicios complejos
 Botón "No me siento cómodo con este ejercicio o no lo ejecuto bien" que ofrece una

@@ -30,9 +30,14 @@ import { ExerciseTypeBadge, MuscleBadges } from "~/shared/ui/exercise-meta";
 import { FullscreenToggle } from "~/shared/ui/fullscreen-toggle";
 import { AlertIcon, SuccessIcon } from "~/shared/ui/icons";
 import { Progress } from "~/shared/ui/progress";
-import { discardFreeSession } from "../data/free-session";
-import { applyRegression, completeSet, skipCurrentExercise } from "../data/session-actions";
+import {
+  applyRegression,
+  completeSet,
+  discardSession,
+  skipCurrentExercise,
+} from "../data/session-actions";
 import { getSessionState } from "../data/session-state";
+import { canDiscardSession } from "../domain/session-lifecycle";
 import {
   formatClock,
   type RestTimer,
@@ -90,7 +95,7 @@ export async function action({ request, params }: Route.ActionArgs) {
   }
 
   if (intent === "discard") {
-    const discarded = await discardFreeSession(session.user.id, parsed.data);
+    const discarded = await discardSession(session.user.id, parsed.data);
 
     return discarded ? { ok: true as const, discarded: true as const } : { ok: false as const };
   }
@@ -130,10 +135,12 @@ export default function SessionView() {
 
   useEffect(() => {
     if (fetcher.data && "discarded" in fetcher.data && fetcher.data.discarded) {
-      toast.success(sessionsText.freeDiscarded);
+      toast.success(
+        state.kind === "plan" ? sessionsText.planDiscarded : sessionsText.freeDiscarded,
+      );
       navigate("/plan");
     }
-  }, [fetcher.data, navigate]);
+  }, [fetcher.data, navigate, state.kind]);
 
   if (state.status === "completed" || currentIndex === null) {
     return <SessionSummary doneCount={state.doneCount} durationMinutes={state.durationMinutes} />;
@@ -178,8 +185,9 @@ export default function SessionView() {
               <span className="sm:hidden">{sessionsText.leaveShort}</span>
               <span className="hidden sm:inline">{sessionsText.leave}</span>
             </Link>
-            {isFree ? (
-              <FreeSessionDiscard
+            {canDiscardSession(state.status) ? (
+              <SessionDiscard
+                kind={state.kind}
                 onDiscard={() => fetcher.submit({ intent: "discard" }, { method: "post" })}
               />
             ) : null}
@@ -340,23 +348,27 @@ export default function SessionView() {
   );
 }
 
-function FreeSessionDiscard({ onDiscard }: { onDiscard: () => void }) {
+function SessionDiscard({ kind, onDiscard }: { kind: "plan" | "free"; onDiscard: () => void }) {
+  const isPlan = kind === "plan";
+
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
         <Button type="button" variant="ghost" size="sm" className="text-destructive">
-          {sessionsText.freeDiscard}
+          {sessionsText.discard}
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent size="sm">
         <AlertDialogHeader>
-          <AlertDialogTitle>{sessionsText.freeDiscardTitle}</AlertDialogTitle>
-          <AlertDialogDescription>{sessionsText.freeDiscardBody}</AlertDialogDescription>
+          <AlertDialogTitle>{sessionsText.discardTitle}</AlertDialogTitle>
+          <AlertDialogDescription>
+            {isPlan ? sessionsText.planDiscardBody : sessionsText.freeDiscardBody}
+          </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>{sessionsText.freeDiscardCancel}</AlertDialogCancel>
+          <AlertDialogCancel>{sessionsText.discardCancel}</AlertDialogCancel>
           <AlertDialogAction variant="destructive" onClick={onDiscard}>
-            {sessionsText.freeDiscard}
+            {sessionsText.discard}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

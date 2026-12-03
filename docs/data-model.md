@@ -1,7 +1,7 @@
 # Modelo de datos inicial
 
 > **Estado:** implementado · **Issue:** #2 · **Implementación:**
-> `app/features/*/data/schema.ts` y las migraciones de `drizzle/` (`0000`–`0010`). Este
+> `app/features/*/data/schema.ts` y las migraciones de `drizzle/` (`0000`–`0011`). Este
 > documento no contiene SQL.
 
 Diseño del MVP según el brief (§3). El objetivo es que quepa en PostgreSQL sin tablas de más
@@ -230,6 +230,11 @@ Se llama `workout_session` y no `session` para no chocar con la sesión de Bette
 la idea de "sesión de entrenamiento" del producto en el código. Las sesiones libres no cuentan
 para días completados ni para la próxima sesión; las consultas del plan filtran
 `kind = 'plan'`.
+
+Descartar una sesión —del plan o libre— la deja en `abandoned`; **no** borra sus
+`exercise_log`. Una sesión del plan descartada deja su día pendiente: las consultas de
+finalización solo miran `status = 'completed'`, así que el día vuelve a ser «la próxima
+sesión» y sigue disponible para intercambiarse.
 
 ### `exercise_log`
 

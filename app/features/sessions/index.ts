@@ -1,6 +1,5 @@
 export type { FreeSessionInProgress } from "./data/free-session";
 export {
-  discardFreeSession,
   getInProgressFreeSessionForUser,
   getRecentTraining,
   startFreeSession,
@@ -9,6 +8,7 @@ export { updatePendingLogsForPlanExercise } from "./data/plan-sync";
 export {
   applyRegression,
   completeSet,
+  discardSession,
   getCompletedDayIndices,
   getInProgressSessionForUser,
   skipCurrentExercise,
