@@ -6,6 +6,7 @@ después de descartar, con el día otra vez pendiente.
 
 | Vista | Archivo |
 |---|---|
+| Antes, sesión sin descartar | `antes-sesion-movil-claro.png` |
 | Sesión, móvil claro | `despues-sesion-movil-claro.png` |
 | Sesión, móvil oscuro | `despues-sesion-movil-oscuro.png` |
 | Confirmación, móvil | `confirmacion-descarte-movil.png` |
