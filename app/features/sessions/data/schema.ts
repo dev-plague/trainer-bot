@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   check,
   index,
   integer,
@@ -25,6 +26,12 @@ export const workoutSessionStatusEnum = pgEnum("workout_session_status", [
 export const workoutSessionKindEnum = pgEnum("workout_session_kind", ["plan", "free"]);
 
 export const exerciseLogStatusEnum = pgEnum("exercise_log_status", ["pending", "done", "skipped"]);
+
+export const feedbackDifficultyEnum = pgEnum("session_feedback_difficulty", [
+  "easy",
+  "just_right",
+  "too_hard",
+]);
 
 export const workoutSession = pgTable(
   "workout_session",
@@ -52,6 +59,43 @@ export const workoutSession = pgTable(
     check(
       "workout_session_free_fields_check",
       sql`${table.kind} = 'plan' or (cardinality(${table.focusMuscles}) between 1 and 3 and ${table.targetMinutes} is not null)`,
+    ),
+  ],
+);
+
+/**
+ * Feedback opcional de una sesión completada. Es dato de salud: cuelga del
+ * usuario y de la sesión con cascada, y solo puede leerlo su dueño. Una fila
+ * única por sesión permite editar sin duplicar.
+ */
+export const sessionFeedback = pgTable(
+  "session_feedback",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    workoutSessionId: text("workout_session_id")
+      .notNull()
+      .references(() => workoutSession.id, { onDelete: "cascade" }),
+    difficulty: feedbackDifficultyEnum("difficulty"),
+    hadDiscomfort: boolean("had_discomfort"),
+    discomfortExerciseId: text("discomfort_exercise_id").references(() => exercise.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("session_feedback_session_idx").on(table.workoutSessionId),
+    index("session_feedback_user_idx").on(table.userId),
+    check(
+      "session_feedback_answer_check",
+      sql`${table.difficulty} is not null or ${table.hadDiscomfort} is not null`,
+    ),
+    check(
+      "session_feedback_discomfort_check",
+      sql`(${table.hadDiscomfort} is true and ${table.discomfortExerciseId} is not null) or (${table.hadDiscomfort} is not true and ${table.discomfortExerciseId} is null)`,
     ),
   ],
 );

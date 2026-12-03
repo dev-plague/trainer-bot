@@ -13,6 +13,7 @@ const regressionExercise = alias(exercise, "regression_exercise");
 
 export type SessionExercise = {
   logId: string;
+  exerciseId: string;
   position: number;
   status: "pending" | "done" | "skipped";
   setsDone: number;
@@ -64,6 +65,7 @@ export async function getSessionState(
   const rows = await db
     .select({
       logId: exerciseLog.id,
+      exerciseId: exercise.id,
       position: exerciseLog.position,
       status: exerciseLog.status,
       setsDone: exerciseLog.setsCompleted,
@@ -94,6 +96,7 @@ export async function getSessionState(
 
     exercises.push({
       logId: row.logId,
+      exerciseId: row.exerciseId,
       position: row.position,
       status: row.status,
       setsDone: row.setsDone,

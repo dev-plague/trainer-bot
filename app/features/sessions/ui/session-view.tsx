@@ -1,5 +1,14 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
-import { Form, Link, redirect, useFetcher, useLoaderData, useNavigate } from "react-router";
+import {
+  Form,
+  Link,
+  redirect,
+  useActionData,
+  useFetcher,
+  useLoaderData,
+  useNavigate,
+  useNavigation,
+} from "react-router";
 import { toast } from "sonner";
 import { z } from "zod";
 
@@ -30,13 +39,16 @@ import { ExerciseTypeBadge, MuscleBadges } from "~/shared/ui/exercise-meta";
 import { FullscreenToggle } from "~/shared/ui/fullscreen-toggle";
 import { AlertIcon, SuccessIcon } from "~/shared/ui/icons";
 import { Progress } from "~/shared/ui/progress";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/shared/ui/select";
 import {
   applyRegression,
   completeSet,
   discardSession,
   skipCurrentExercise,
 } from "../data/session-actions";
+import { getSessionFeedback, saveSessionFeedback } from "../data/session-feedback";
 import { getSessionState } from "../data/session-state";
+import { type StoredSessionFeedback, sessionFeedbackSchema } from "../domain/session-feedback";
 import { canDiscardSession } from "../domain/session-lifecycle";
 import {
   formatClock,
@@ -64,13 +76,16 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     throw new Response("No encontrado", { status: 404 });
   }
 
-  const state = await getSessionState(session.user.id, parsed.data);
+  const [state, feedback] = await Promise.all([
+    getSessionState(session.user.id, parsed.data),
+    getSessionFeedback(session.user.id, parsed.data),
+  ]);
 
   if (!state || state.status === "abandoned") {
     throw new Response("No encontrado", { status: 404 });
   }
 
-  return state;
+  return { ...state, feedback };
 }
 
 export async function action({ request, params }: Route.ActionArgs) {
@@ -102,6 +117,33 @@ export async function action({ request, params }: Route.ActionArgs) {
 
   if (intent === "skip") {
     return skipCurrentExercise(session.user.id, parsed.data);
+  }
+
+  if (intent === "feedback") {
+    const parsedFeedback = sessionFeedbackSchema.safeParse({
+      difficulty: formData.get("difficulty") || null,
+      hadDiscomfort:
+        formData.get("hadDiscomfort") === "yes"
+          ? true
+          : formData.get("hadDiscomfort") === "no"
+            ? false
+            : null,
+      discomfortExerciseId: formData.get("discomfortExerciseId") || null,
+    });
+
+    if (!parsedFeedback.success) {
+      return { ok: false as const, feedback: "invalid" as const };
+    }
+
+    const result = await saveSessionFeedback(session.user.id, parsed.data, parsedFeedback.data);
+
+    if (result === "invalid_exercise") {
+      return { ok: false as const, feedback: "invalid_exercise" as const };
+    }
+
+    return result === "saved"
+      ? { ok: true as const, feedback: "saved" as const }
+      : { ok: false as const, feedback: "not_found" as const };
   }
 
   return { ok: false as const };
@@ -143,13 +185,29 @@ export default function SessionView() {
   }, [fetcher.data, navigate, state.kind]);
 
   if (state.status === "completed" || currentIndex === null) {
-    return <SessionSummary doneCount={state.doneCount} durationMinutes={state.durationMinutes} />;
+    return (
+      <SessionSummary
+        kind={state.kind}
+        doneCount={state.doneCount}
+        durationMinutes={state.durationMinutes}
+        exercises={state.exercises}
+        feedback={state.feedback}
+      />
+    );
   }
 
   const current = state.exercises[currentIndex];
 
   if (!current) {
-    return <SessionSummary doneCount={state.doneCount} durationMinutes={state.durationMinutes} />;
+    return (
+      <SessionSummary
+        kind={state.kind}
+        doneCount={state.doneCount}
+        durationMinutes={state.durationMinutes}
+        exercises={state.exercises}
+        feedback={state.feedback}
+      />
+    );
   }
 
   const isCardio = current.prescription.kind === "cardio";
@@ -469,17 +527,45 @@ function HoldCountdown({ seconds }: { seconds: number }) {
   );
 }
 
+type FeedbackExercise = {
+  exerciseId: string;
+  name: string;
+};
+
 function SessionSummary({
+  kind,
   doneCount,
   durationMinutes,
+  exercises,
+  feedback,
 }: {
+  kind: "plan" | "free";
   doneCount: number;
   durationMinutes: number | null;
+  exercises: readonly FeedbackExercise[];
+  feedback: StoredSessionFeedback | null;
 }) {
+  const actionData = useActionData<typeof action>();
+  const navigation = useNavigation();
+  const [hadDiscomfort, setHadDiscomfort] = useState(feedback?.hadDiscomfort === true);
+  const saving = navigation.state !== "idle";
+
+  useEffect(() => {
+    if (!actionData || !("feedback" in actionData)) return;
+
+    if (actionData.ok && actionData.feedback === "saved") {
+      toast.success(sessionsText.feedback.saved);
+    } else if (actionData.feedback === "invalid_exercise") {
+      toast.error(sessionsText.feedback.invalidExercise);
+    } else {
+      toast.error(sessionsText.feedback.error);
+    }
+  }, [actionData]);
+
   return (
     <main
       id="contenido"
-      className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-6 px-6 py-12"
+      className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-6 px-6 py-10"
     >
       <span className="inline-flex size-14 items-center justify-center rounded-2xl bg-success/10 text-success">
         <SuccessIcon size={30} />
@@ -493,6 +579,112 @@ function SessionSummary({
           {sessionsText.summaryBody(doneCount, durationMinutes ?? 0)}
         </p>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">{sessionsText.feedback.title}</CardTitle>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            {sessionsText.feedback.optional}
+          </p>
+        </CardHeader>
+        <CardContent>
+          <Form method="post" className="space-y-5" noValidate>
+            <input type="hidden" name="intent" value="feedback" />
+
+            <fieldset className="space-y-2">
+              <legend className="text-sm font-medium">
+                {sessionsText.feedback.difficultyTitle}
+              </legend>
+              <div className="grid grid-cols-3 gap-2">
+                {(["easy", "just_right", "too_hard"] as const).map((difficulty) => (
+                  <label
+                    key={difficulty}
+                    className="flex min-h-11 cursor-pointer items-center justify-center rounded-lg border px-2 text-center text-sm transition-colors has-checked:border-primary has-checked:bg-primary/5"
+                  >
+                    <input
+                      type="radio"
+                      name="difficulty"
+                      value={difficulty}
+                      defaultChecked={feedback?.difficulty === difficulty}
+                      className="sr-only"
+                    />
+                    {sessionsText.feedback.difficulty[difficulty]}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            {kind === "plan" ? (
+              <>
+                <fieldset className="space-y-2">
+                  <legend className="text-sm font-medium">
+                    {sessionsText.feedback.discomfortTitle}
+                  </legend>
+                  <div className="grid grid-cols-2 gap-2">
+                    {([false, true] as const).map((value) => (
+                      <label
+                        key={String(value)}
+                        className="flex min-h-11 cursor-pointer items-center justify-center rounded-lg border text-sm transition-colors has-checked:border-primary has-checked:bg-primary/5"
+                      >
+                        <input
+                          type="radio"
+                          name="hadDiscomfort"
+                          value={value ? "yes" : "no"}
+                          defaultChecked={feedback?.hadDiscomfort === value}
+                          onChange={() => setHadDiscomfort(value)}
+                          className="sr-only"
+                        />
+                        {value
+                          ? sessionsText.feedback.discomfort.yes
+                          : sessionsText.feedback.discomfort.no}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+
+                {hadDiscomfort ? (
+                  <div className="space-y-2">
+                    <label htmlFor="discomfortExerciseId" className="text-sm font-medium">
+                      {sessionsText.feedback.exerciseLabel}
+                    </label>
+                    <Select
+                      name="discomfortExerciseId"
+                      defaultValue={feedback?.discomfortExerciseId ?? undefined}
+                      required
+                    >
+                      <SelectTrigger id="discomfortExerciseId" className="h-11 w-full">
+                        <SelectValue placeholder={sessionsText.feedback.exercisePlaceholder} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {exercises.map((exercise) => (
+                          <SelectItem key={exercise.exerciseId} value={exercise.exerciseId}>
+                            {exercise.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <p className="rounded-lg border border-border bg-muted px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+                      {sessionsText.feedback.safety}
+                    </p>
+                  </div>
+                ) : null}
+              </>
+            ) : (
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                {sessionsText.feedback.freeNote}
+              </p>
+            )}
+
+            <Button type="submit" variant="outline" className="w-full" disabled={saving}>
+              {saving
+                ? sessionsText.feedback.saving
+                : feedback
+                  ? sessionsText.feedback.edit
+                  : sessionsText.feedback.save}
+            </Button>
+          </Form>
+        </CardContent>
+      </Card>
 
       <p className="text-xs leading-relaxed text-muted-foreground">{consentText.safety.body}</p>
 

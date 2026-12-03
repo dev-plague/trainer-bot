@@ -1,7 +1,7 @@
 # Modelo de datos inicial
 
 > **Estado:** implementado · **Issue:** #2 · **Implementación:**
-> `app/features/*/data/schema.ts` y las migraciones de `drizzle/` (`0000`–`0011`). Este
+> `app/features/*/data/schema.ts` y las migraciones de `drizzle/` (`0000`–`0012`). Este
 > documento no contiene SQL.
 
 Diseño del MVP según el brief (§3). El objetivo es que quepa en PostgreSQL sin tablas de más
@@ -16,6 +16,7 @@ erDiagram
     user ||--|| health_screening : "responde"
     user ||--o{ plan : "genera"
     user ||--o{ workout_session : "realiza"
+    user ||--o{ session_feedback : "escribe"
 
     plan ||--o{ plan_day : "organiza"
     plan_day ||--o{ plan_exercise : "contiene"
@@ -24,7 +25,9 @@ erDiagram
 
     plan_day ||--o{ workout_session : "se entrena en"
     workout_session ||--o{ exercise_log : "registra"
+    workout_session ||--o| session_feedback : "recibe"
     plan_exercise ||--o{ exercise_log : "se ejecuta en"
+    exercise ||--o{ session_feedback : "señala"
 
     user {
         text id PK
@@ -86,6 +89,14 @@ erDiagram
         jsonb prescription
         text status
         int perceived_effort
+    }
+    session_feedback {
+        text id PK
+        text user_id FK
+        text workout_session_id FK
+        text difficulty
+        boolean had_discomfort
+        text discomfort_exercise_id FK
     }
 ```
 
@@ -258,6 +269,23 @@ El progreso de una sesión **se deriva** de estos registros: el ejercicio actual
 desincronizarse. La finalización por día se consulta desde `workout_session.status` y
 `plan_day_id`, sin una tabla extra de semanas.
 
+### `session_feedback` — 1:1 opcional con una sesión completada
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| `id` | text PK | |
+| `user_id` | text FK | `ON DELETE CASCADE`; redundante para autorizar rápido |
+| `workout_session_id` | text FK, único | `ON DELETE CASCADE`; una fila por sesión |
+| `difficulty` | enum: `easy`, `just_right`, `too_hard` | Nullable si solo se respondió la molestia |
+| `had_discomfort` | boolean | Nullable si no se respondió |
+| `discomfort_exercise_id` | text FK → `exercise` | `ON DELETE SET NULL`; debe ser un ejercicio de la sesión |
+| `created_at`, `updated_at` | timestamptz | Editar actualiza `updated_at` |
+
+Sin fila significa «no respondió». Un `check` exige al menos una respuesta y que el ejercicio
+de la molestia solo exista cuando `had_discomfort = true`. Las sesiones libres solo guardan
+`difficulty`; no alimentan la progresión. Es dato de salud: se cubre con el consentimiento
+`health_data` v2 y se borra con la cuenta.
+
 ## 3. Índices y restricciones
 
 - `user.email` único; `exercise.slug` único.
@@ -284,9 +312,10 @@ desincronizarse. La finalización por día se consulta desde `workout_session.st
 ## 5. Privacidad
 
 Datos sensibles: `health_screening.answers`, `profile.birth_date`, `profile.weight_kg`,
-`profile.height_cm` y los registros de esfuerzo. Se recolectan solo si son necesarios para el
-plan, se explican en el onboarding y se borran con la cuenta. Ninguna consulta los expone a
-otra persona: no hay endpoints públicos que lean estas tablas.
+`profile.height_cm`, los registros de esfuerzo y `session_feedback` (dureza y molestias). Se
+recolectan solo si son necesarios para el plan y su ajuste, se explican en el onboarding y se
+borran con la cuenta. Ninguna consulta los expone a otra persona: no hay endpoints públicos
+que lean estas tablas.
 
 ## 6. Decisiones abiertas
 

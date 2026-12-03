@@ -163,6 +163,19 @@ Reglas que no se negocian:
 - En cualquier modo del plan (estricto o flexible) se puede usar la sesión libre, porque no
   altera el plan.
 
+### 3.14 Feedback al terminar la sesión
+
+- Al completar una sesión, el resumen ofrece un feedback **opcional** que nunca bloquea el
+  cierre: dureza (fácil / justo / muy duro) y, en sesiones del plan, si hubo molestias y en
+  qué ejercicio.
+- Si hay molestia, se muestra el texto fijo: «Si es dolor, para ahí y consulta a un
+  especialista. Trainerbot no es un servicio médico ni de fisioterapia». No se dan consejos de
+  tratamiento ni diagnósticos.
+- El feedback se puede omitir, guardar y editar. Las sesiones libres solo guardan la dureza y
+  no alimentan la progresión.
+- Es dato de salud: se explica en el consentimiento `health_data` (v2), se guarda solo para el
+  plan y su ajuste y se borra con la cuenta.
+
 ## 4. Catálogo de ejercicios
 
 - Curado a mano, en base de datos, con seed versionado en git.

@@ -8,7 +8,7 @@ export const consentText = {
   },
   data: {
     title: "Tus datos de salud",
-    body: "Para armar tu plan guardo tu fecha de nacimiento, estatura, peso si lo compartes y tus respuestas del cuestionario de salud. Son datos sensibles según la Ley 1581 de 2012 (Colombia): los uso solo para tu plan, no los comparto y puedes borrar tu cuenta y tus datos cuando quieras.",
+    body: "Para armar tu plan guardo tu fecha de nacimiento, estatura, peso si lo compartes y tus respuestas del cuestionario de salud. Al terminar cada sesión también puedes decirme cómo te sentiste y si tuviste molestias; eso me ayuda a ajustar tu plan. Son datos sensibles según la Ley 1581 de 2012 (Colombia): los uso solo para tu plan y su ajuste, no los comparto y puedes borrar tu cuenta y tus datos cuando quieras.",
     label: "Autorizo el tratamiento de mis datos de salud.",
   },
   submit: "Acepto y continúo",
