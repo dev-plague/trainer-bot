@@ -36,6 +36,7 @@ const productionHeaders = {
     "connect-src 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",
+    "manifest-src 'self'",
     "base-uri 'self'",
     "object-src 'none'",
   ].join("; "),
@@ -52,7 +53,24 @@ app.use((_request, response, next) => {
 });
 
 app.use("/assets", express.static("build/client/assets", { immutable: true, maxAge: "1y" }));
-app.use(express.static("build/client", { maxAge: "1h" }));
+app.use(
+  express.static("build/client", {
+    maxAge: "1h",
+    setHeaders: (response, filePath) => {
+      // El manifiesto puede cambiar sin que cambie la URL: una hora de caché
+      // basta y evita servir una versión vieja durante días.
+      if (filePath.endsWith("manifest.webmanifest")) {
+        response.setHeader("Content-Type", "application/manifest+json");
+        response.setHeader("Cache-Control", "public, max-age=3600");
+      }
+
+      // Los iconos de instalación cambian poco; una semana es razonable.
+      if (filePath.includes("/icons/") || filePath.endsWith("apple-touch-icon.png")) {
+        response.setHeader("Cache-Control", "public, max-age=604800");
+      }
+    },
+  }),
+);
 
 const build = await import("./build/server/index.js");
 

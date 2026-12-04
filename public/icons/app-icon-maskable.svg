@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Trainerbot">
+  <rect width="512" height="512" fill="#0f5c5c"/>
+  <rect x="140" y="156" width="232" height="54" rx="27" fill="#fffdf9"/>
+  <rect x="228" y="156" width="54" height="200" rx="27" fill="#fffdf9"/>
+  <circle cx="342" cy="342" r="36" fill="#b8472f"/>
+</svg>
