@@ -17,6 +17,10 @@ export const common = {
     title: "Sonidos",
     description: "Avisos suaves al terminar el descanso, la cuenta o la sesión.",
   },
+  wakeLock: {
+    title: "Mantener la pantalla encendida durante el entrenamiento",
+    description: "También durante el descanso. Si tu navegador no lo permite, no pasa nada.",
+  },
   errors: {
     errorTitle: "Error",
     unexpectedTitle: "Algo salió mal",

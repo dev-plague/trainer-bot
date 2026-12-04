@@ -101,6 +101,9 @@ docker run --rm --env-file .env.production trainerbot bun run db:seed
   HTTPS. **Configura el dominio y el certificado antes de la primera visita real.**
 - Better Auth marca las cookies como `secure` cuando `BETTER_AUTH_URL` es `https`. Si la
   variable dice `http`, el login fallará en producción.
+- La Screen Wake Lock API (pantalla encendida durante la sesión) exige un **contexto
+  seguro**. En producción se cumple con HTTPS; si el navegador no la soporta o la deniega,
+  la app la ignora sin errores. Comprueba la preferencia en Ajustes tras desplegar.
 - Detrás del proxy, `trust proxy` está en `1` y los rangos privados de Docker están
   confiados, para que el rate limiting cuente IPs reales y no la del proxy.
 
