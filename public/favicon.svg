@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Trainerbot">
-  <rect width="64" height="64" rx="14" fill="#0f7a5a"/>
-  <rect x="16" y="18" width="32" height="7" rx="3.5" fill="#ffffff"/>
-  <rect x="28.5" y="18" width="7" height="30" rx="3.5" fill="#ffffff"/>
+  <rect width="64" height="64" rx="14" fill="#0f5c5c"/>
+  <rect x="14" y="16" width="36" height="8" rx="4" fill="#fffdf9"/>
+  <rect x="28" y="16" width="8" height="32" rx="4" fill="#fffdf9"/>
+  <circle cx="45" cy="45" r="7" fill="#b8472f"/>
 </svg>

@@ -11,6 +11,7 @@ import { FullscreenToggle } from "~/shared/ui/fullscreen-toggle";
 import { ArrowRightIcon, BmiIcon, PlanIcon } from "~/shared/ui/icons";
 import { PageHeader } from "~/shared/ui/page-header";
 import { SoundToggle } from "~/shared/ui/sound-toggle";
+import { WakeLockToggle } from "~/shared/ui/wake-lock-toggle";
 import { requireCompleteProfile } from "../data/guards";
 import { saveProfile } from "../data/profile";
 import { profileSetupSchema } from "../domain/profile";
@@ -119,6 +120,7 @@ export default function Settings() {
         </Link>
         <FullscreenToggle layout="row" />
         <SoundToggle />
+        <WakeLockToggle className="sm:col-span-2" />
       </nav>
     </div>
   );
