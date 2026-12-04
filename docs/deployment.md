@@ -89,6 +89,10 @@ docker run --rm --env-file .env.production trainerbot bun run db:seed
 - Generar un plan y empezar una sesión funciona contra la base real, y la sesión se reanuda al
   recargar.
 - Los logs no muestran tracebacks ni contraseñas.
+- El manifiesto responde en `/manifest.webmanifest`, los íconos en `/icons/` y el
+  `apple-touch-icon.png` en la raíz. Chrome/Edge deben ofrecer «Instalar app» y abrirla en
+  modo `standalone`; en iOS se usa «Compartir → Añadir a pantalla de inicio».
+- No hay service worker: la app instalada no funciona sin conexión, y es deliberado.
 
 ## 6. HTTPS, cookies y HSTS
 
