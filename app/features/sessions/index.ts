@@ -21,3 +21,8 @@ export {
 export type { SessionExercise, SessionState } from "./data/session-state";
 export { getSessionState } from "./data/session-state";
 export { startSessionForDay } from "./data/start-session";
+export type {
+  FeedbackDifficulty,
+  SessionFeedbackInput,
+  StoredSessionFeedback,
+} from "./domain/session-feedback";

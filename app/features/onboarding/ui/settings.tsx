@@ -109,6 +109,16 @@ export default function Settings() {
           <ArrowRightIcon size={16} className="text-muted-foreground" />
         </Link>
         <Link
+          to="/plan/ajustar"
+          className="flex min-h-16 items-center gap-3 rounded-xl border bg-card p-4 shadow-sm transition-colors hover:bg-muted"
+        >
+          <span className="inline-flex size-10 items-center justify-center rounded-lg bg-muted">
+            <PlanIcon size={20} />
+          </span>
+          <span className="flex-1 text-sm font-medium">{settingsText.adjustPlanLink}</span>
+          <ArrowRightIcon size={16} className="text-muted-foreground" />
+        </Link>
+        <Link
           to="/cuenta"
           className="flex min-h-16 items-center gap-3 rounded-xl border bg-card p-4 shadow-sm transition-colors hover:bg-muted"
         >

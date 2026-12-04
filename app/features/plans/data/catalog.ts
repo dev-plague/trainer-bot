@@ -1,10 +1,13 @@
-import { inArray } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 
 import { exercise } from "~/features/exercises/data/schema";
 import type { MobilityPhase } from "~/features/exercises/domain/exercise-seed";
 import type { MuscleGroup } from "~/features/exercises/domain/muscles";
 import { db } from "~/shared/db/client";
 import type { CandidateExercise } from "../domain/generate";
+
+const regressionExercise = alias(exercise, "regression_catalog");
 
 /** Catálogo completo como datos: el motor no sabe que existe una base. */
 export async function loadCandidateExercises(): Promise<CandidateExercise[]> {
@@ -20,8 +23,10 @@ export async function loadCandidateExercises(): Promise<CandidateExercise[]> {
       measure: exercise.measure,
       contraindications: exercise.contraindications,
       isComplex: exercise.isComplex,
+      regressionSlug: regressionExercise.slug,
     })
-    .from(exercise);
+    .from(exercise)
+    .leftJoin(regressionExercise, eq(regressionExercise.id, exercise.regressionId));
 }
 
 export type FocusedExerciseDetails = {

@@ -8,9 +8,11 @@ import type {
   PlanDayCategory,
   PlanExercisePrescription,
   PlanMode,
+  PlanRequest,
   PlanWarning,
 } from "../domain/contract";
 import type { PlanGoal } from "../domain/profiles";
+import type { ProgressionSnapshot, RegenerationKind } from "../domain/progression";
 import { plan, planDay, planExercise } from "./schema";
 
 export type ActivePlanExercise = {
@@ -42,6 +44,11 @@ export type ActivePlan = {
   limitations: string;
   warnings: PlanWarning[];
   engineVersion: string;
+  createdAt: Date;
+  inputs: PlanRequest;
+  sourcePlanId: string | null;
+  regenerationKind: RegenerationKind | null;
+  progressionSnapshot: ProgressionSnapshot | null;
   days: ActivePlanDay[];
 };
 
@@ -110,6 +117,11 @@ export async function getActivePlan(userId: string): Promise<ActivePlan | null> 
     limitations: row.limitations,
     warnings: row.warnings,
     engineVersion: row.engineVersion,
+    createdAt: row.createdAt,
+    inputs: row.inputsSnapshot,
+    sourcePlanId: row.sourcePlanId,
+    regenerationKind: row.regenerationKind,
+    progressionSnapshot: row.progressionSnapshot,
     days: days.map((day) => ({
       id: day.id,
       dayIndex: day.dayIndex,

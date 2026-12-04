@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  type AnyPgColumn,
   boolean,
   index,
   integer,
@@ -21,12 +22,14 @@ import type {
   PlanWarning,
 } from "../domain/contract";
 import { PLAN_GOALS } from "../domain/profiles";
+import type { ProgressionSnapshot } from "../domain/progression";
 
 export const planGoalEnum = pgEnum("plan_goal", PLAN_GOALS);
 export const planStatusEnum = pgEnum("plan_status", ["active", "archived"]);
 export const planModeEnum = pgEnum("plan_mode", ["strict", "flexible"]);
 export const planPlaceEnum = pgEnum("plan_place", EXERCISE_PLACES);
 export const planLevelEnum = pgEnum("plan_level", EXERCISE_LEVELS);
+export const planRegenerationKindEnum = pgEnum("plan_regeneration_kind", ["renew", "adjust"]);
 
 export const plan = pgTable(
   "plan",
@@ -47,10 +50,18 @@ export const plan = pgTable(
     inputsSnapshot: jsonb("inputs_snapshot").$type<PlanRequest>().notNull(),
     engineVersion: text("engine_version").notNull(),
     warnings: jsonb("warnings").$type<PlanWarning[]>().notNull(),
+    /** Plan del que sale esta regeneración; nulo en un plan nuevo. */
+    sourcePlanId: text("source_plan_id").references((): AnyPgColumn => plan.id, {
+      onDelete: "set null",
+    }),
+    regenerationKind: planRegenerationKindEnum("regeneration_kind"),
+    /** Reglas, feedback y palanca exactas con las que se regeneró. */
+    progressionSnapshot: jsonb("progression_snapshot").$type<ProgressionSnapshot>(),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [
     index("plan_user_id_idx").on(table.userId),
+    index("plan_source_plan_idx").on(table.sourcePlanId),
     uniqueIndex("plan_one_active_per_user_idx").on(table.userId).where(sql`status = 'active'`),
   ],
 );

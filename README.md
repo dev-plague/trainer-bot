@@ -15,10 +15,10 @@ y mergeado en `main`:
 - Cuenta con Better Auth (correo y contraseña), consentimientos y borrado inmediato.
 - Onboarding con nombre preferido, forma de trato, perfil y cuestionario PAR-Q.
 - IMC explicado solo para mayores de 18, con rango saludable y meta intermedia.
-- Catálogo curado de 52 entradas (44 ejercicios y 8 pasos de movilidad), con fuente, ficha de
+- Catálogo curado de 64 entradas (56 ejercicios y 8 pasos de movilidad), con fuente, ficha de
   detalle y equivalencias.
-- Motor determinista (`engine_version` 3): perfiles por objetivo, segmentación por días,
-  cascada de equipo y modo flexible.
+- Motor determinista (`engine_version` 5): perfiles por objetivo, segmentación por días,
+  cascada de equipo, modo flexible y regeneración manual con progresión.
 - Sesión guiada con calentamiento y enfriamiento, progreso reanudable y regresión.
 
 Queda el despliegue y, antes de abrirlo al público, la revisión profesional del catálogo y del

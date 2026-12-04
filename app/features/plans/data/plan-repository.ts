@@ -4,7 +4,14 @@ import { and, eq, inArray } from "drizzle-orm";
 import { exercise } from "~/features/exercises/data/schema";
 import { db } from "~/shared/db/client";
 import type { GeneratedPlan, PlanRequest } from "../domain/contract";
+import type { ProgressionSnapshot, RegenerationKind } from "../domain/progression";
 import { plan, planDay, planExercise } from "./schema";
+
+export type PlanSaveMeta = {
+  sourcePlanId?: string;
+  regenerationKind?: RegenerationKind;
+  progressionSnapshot?: ProgressionSnapshot;
+};
 
 /**
  * Guarda el plan en una transacción: archiva el activo anterior y escribe
@@ -14,6 +21,7 @@ export async function saveGeneratedPlan(
   userId: string,
   request: PlanRequest,
   generated: GeneratedPlan,
+  meta: PlanSaveMeta = {},
 ): Promise<string> {
   const slugs = [
     ...new Set(generated.days.flatMap((day) => day.exercises.map((item) => item.exerciseSlug))),
@@ -57,6 +65,9 @@ export async function saveGeneratedPlan(
       inputsSnapshot: request,
       engineVersion: generated.engineVersion,
       warnings: generated.warnings,
+      sourcePlanId: meta.sourcePlanId ?? null,
+      regenerationKind: meta.regenerationKind ?? null,
+      progressionSnapshot: meta.progressionSnapshot ?? null,
     });
 
     for (const day of generated.days) {

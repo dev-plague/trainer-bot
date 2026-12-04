@@ -54,7 +54,7 @@ tamaño importa más adelante, se separa un target de migración.
 ## 3. Migraciones y seed
 
 - Las migraciones se aplican **antes** de arrancar la versión nueva: `bun run db:migrate`
-  (hoy hay 12 migraciones, `0000`–`0011`).
+  (hoy hay 13 migraciones, `0000`–`0013`).
 - El seed del catálogo (64 entradas) es idempotente y se corre una vez por entorno:
   `bun run db:seed`. Vuelve a correrse solo cuando cambie el catálogo.
 - Nunca se edita la base a mano. Todo cambio de esquema va en `drizzle/`.

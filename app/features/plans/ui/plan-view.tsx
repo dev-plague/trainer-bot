@@ -1,5 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { Form, Link, Outlet, redirect, useFetcher, useLoaderData } from "react-router";
+import {
+  Form,
+  Link,
+  Outlet,
+  redirect,
+  useFetcher,
+  useLoaderData,
+  useSearchParams,
+} from "react-router";
 import { toast } from "sonner";
 import { z } from "zod";
 
@@ -42,6 +50,7 @@ import { getActivePlan } from "../data/active-plan";
 import { swapPlanDays } from "../data/swap-days";
 import { sharedDayPrescription } from "../domain/day-summary";
 import { estimatePrescriptionMinutes } from "../domain/generate";
+import { renewalState } from "../domain/progression";
 import { nextPendingDay, toSwapDays } from "../domain/swap-days";
 import type { Route } from "./+types/plan-view";
 import { RirHelp } from "./rir-help";
@@ -76,6 +85,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     inProgress,
     completedDays,
     swapDays: toSwapDays(activePlan.days, completedDays),
+    renewal: renewalState(activePlan.createdAt, new Date()),
     freeInProgress: freeInProgress
       ? {
           id: freeInProgress.id,
@@ -103,8 +113,10 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 export default function PlanView() {
-  const { plan, inProgress, completedDays, swapDays, freeInProgress } =
+  const { plan, inProgress, completedDays, swapDays, freeInProgress, renewal } =
     useLoaderData<typeof loader>();
+  const [searchParams] = useSearchParams();
+  const announcedRenewal = useRef(false);
   const completed = new Set(completedDays);
   const nextPending = nextPendingDay(swapDays);
   const nextDay = nextPending ? plan.days.find((day) => day.id === nextPending.id) : undefined;
@@ -123,6 +135,13 @@ export default function PlanView() {
   const handledSwapData = useRef<typeof swapFetcher.data>(undefined);
   const undoing = useRef(false);
   const swapping = swapFetcher.state !== "idle";
+
+  useEffect(() => {
+    if (announcedRenewal.current || searchParams.get("regenerado") !== "1") return;
+
+    announcedRenewal.current = true;
+    toast.success(plansText.regeneration.saved);
+  }, [searchParams]);
 
   useEffect(() => {
     const data = swapFetcher.data;
@@ -486,7 +505,26 @@ export default function PlanView() {
         })}
       </Tabs>
 
-      <div className="flex flex-col gap-2">
+      <div className="space-y-2">
+        <div className="grid gap-2 sm:grid-cols-2">
+          <Button asChild variant="outline" className="justify-between">
+            <Link to="/plan/ajustar">{plansText.regeneration.adjustAction}</Link>
+          </Button>
+          {renewal.available ? (
+            <Button asChild variant="outline" className="justify-between">
+              <Link to="/plan/renovar">
+                <span>{plansText.regeneration.renewAction}</span>
+                {renewal.suggested ? (
+                  <Badge variant="secondary">{plansText.regeneration.renewSuggested}</Badge>
+                ) : null}
+              </Link>
+            </Button>
+          ) : (
+            <p className="flex min-h-11 items-center rounded-lg border border-dashed px-3 text-xs leading-relaxed text-muted-foreground">
+              {plansText.regeneration.renewWait(Math.max(1, 14 - renewal.days))}
+            </p>
+          )}
+        </div>
         <Button asChild variant="ghost">
           <Link to="/plan/nuevo">{plansText.regenerate}</Link>
         </Button>

@@ -43,3 +43,4 @@ Reglas:
 | [0004](0004-segmentacion-dias.md) | Segmentación de días por grupos musculares | aceptado |
 | [0005](0005-sesiones-libres.md) | Sesiones libres sobre la misma tabla de sesiones | propuesto |
 | [0006](0006-feedback-sesion.md) | Feedback de sesión en una tabla aparte | aceptado |
+| [0007](0007-regeneracion-plan.md) | Regeneración manual con snapshot de progresión | aceptado |

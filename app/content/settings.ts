@@ -4,5 +4,6 @@ export const settingsText = {
   submit: "Guardar cambios",
   savedToast: "Cambios guardados.",
   profileLink: "Editar mis datos (edad, estatura, peso)",
+  adjustPlanLink: "Ajustar mi plan (objetivo, días, equipo)",
   accountLink: "Volver a mi cuenta",
 };
