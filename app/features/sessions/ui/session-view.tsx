@@ -12,6 +12,7 @@ import { sessionsText } from "~/content/sessions";
 import { requireReadyUser } from "~/features/onboarding";
 import { estimatePrescriptionMinutes } from "~/features/plans";
 import { playSound, useSoundPrimer } from "~/shared/lib/sounds";
+import { useWakeLock } from "~/shared/lib/wake-lock";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -111,6 +112,9 @@ export default function SessionView() {
   const clearRest = useCallback(() => setRest(null), []);
 
   useSoundPrimer();
+  // La sesión está activa también durante el descanso; al cerrar o desmontar
+  // el hook libera el bloqueo.
+  useWakeLock(state.status === "in_progress" && state.currentIndex !== null);
 
   useEffect(() => {
     const result = fetcher.data;

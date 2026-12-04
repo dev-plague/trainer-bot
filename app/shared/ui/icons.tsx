@@ -19,6 +19,7 @@ import {
   Logout01Icon,
   MaximizeScreenIcon,
   MinimizeScreenIcon,
+  ScreenLockRotationIcon,
   Settings01Icon,
   ShoulderIcon,
   Tick02Icon,
@@ -113,6 +114,10 @@ export function SoundOnIcon(props: IconProps) {
 
 export function SoundOffIcon(props: IconProps) {
   return <HugeiconsIcon icon={VolumeOffIcon} {...props} />;
+}
+
+export function WakeLockIcon(props: IconProps) {
+  return <HugeiconsIcon icon={ScreenLockRotationIcon} {...props} />;
 }
 
 export function TimerIcon(props: IconProps) {
