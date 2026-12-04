@@ -3,6 +3,7 @@ import { and, asc, desc, eq } from "drizzle-orm";
 import { exercise } from "~/features/exercises/data/schema";
 import { plan, planDay, planExercise } from "~/features/plans/data/schema";
 import { db } from "~/shared/db/client";
+import { DISCARDED_SESSION_STATUS } from "../domain/session-lifecycle";
 import { completeSetStep, restSecondsFor, totalSetsFor } from "../domain/session-progress";
 import { exerciseLog, workoutSession } from "./schema";
 
@@ -179,6 +180,28 @@ export async function applyRegression(userId: string, sessionId: string): Promis
     .where(eq(exerciseLog.id, current.logId));
 
   return true;
+}
+
+/**
+ * Descarta una sesión en curso, sea del plan o libre. No borra los
+ * `exercise_log`: el historial conserva lo que ya se hizo. Una sesión del plan
+ * deja su día pendiente porque las consultas de finalización solo miran
+ * `completed`.
+ */
+export async function discardSession(userId: string, sessionId: string): Promise<boolean> {
+  const rows = await db
+    .update(workoutSession)
+    .set({ status: DISCARDED_SESSION_STATUS })
+    .where(
+      and(
+        eq(workoutSession.id, sessionId),
+        eq(workoutSession.userId, userId),
+        eq(workoutSession.status, "in_progress"),
+      ),
+    )
+    .returning({ id: workoutSession.id });
+
+  return rows.length > 0;
 }
 
 /** Días del plan activo que ya tienen una sesión completada. */

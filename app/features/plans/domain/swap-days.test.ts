@@ -149,6 +149,29 @@ describe("consecutiveMuscleWarning", () => {
 });
 
 describe("toSwapDays", () => {
+  it("no marca como completado un día cuya sesión se descartó", () => {
+    const sources: SwapDaySource[] = [
+      {
+        id: "a",
+        dayIndex: 0,
+        category: "full_body",
+        exercises: [{ primaryMuscles: ["chest"], prescription: { kind: "strength" } }],
+      },
+      {
+        id: "b",
+        dayIndex: 1,
+        category: "upper",
+        exercises: [{ primaryMuscles: ["back"], prescription: { kind: "strength" } }],
+      },
+    ];
+
+    // Una sesión `abandoned` no aporta índices completados, así que el día sigue pendiente.
+    const days = toSwapDays(sources, []);
+
+    expect(days.every((day) => !day.completed)).toBe(true);
+    expect(nextPendingDay(days)?.id).toBe("a");
+  });
+
   it("deriva la finalización y los grupos principales sin movilidad ni cardio", () => {
     const sources: SwapDaySource[] = [
       {

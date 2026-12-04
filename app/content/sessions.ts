@@ -41,9 +41,12 @@ export const sessionsText = {
   dayLabel: "Día",
   freeLabel: "Sesión libre",
   freeFocus: (focus: string) => `Enfocada en ${focus}`,
-  freeDiscard: "Descartar",
-  freeDiscardTitle: "¿Descartar esta sesión libre?",
+  discard: "Descartar sesión",
+  discardTitle: "Descartar esta sesión",
+  discardCancel: "Cancelar",
+  planDiscardBody:
+    "El día seguirá pendiente y no cuenta para tu semana. Lo que ya hiciste queda en tu historial.",
+  planDiscarded: "Sesión descartada. El día sigue pendiente.",
   freeDiscardBody: "No se guardará en tu historial. Tu plan no cambia.",
-  freeDiscardCancel: "Cancelar",
   freeDiscarded: "Sesión libre descartada.",
 };
