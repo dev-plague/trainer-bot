@@ -33,9 +33,10 @@ ejercicio.
 [despliegue](../deployment.md) y la revisión profesional del catálogo y del motor.
 
 **Fuera de alcance del MVP:** IA o chat, nutrición, pagos, funciones sociales, videos,
-notificaciones, PWA/offline, gamificación, multi-idioma (solo se centralizan los textos en
-un archivo), progresión automática entre semanas, login social y recuperación de contraseña
-(requiere un proveedor de correo).
+notificaciones, **PWA con modo offline** (la app sí puede instalarse, sin service worker ni
+caché), gamificación, multi-idioma (solo se centralizan los textos en un archivo), progresión
+automática entre semanas, login social y recuperación de contraseña (requiere un proveedor de
+correo).
 
 ## 3. Funcionalidades
 
@@ -162,6 +163,16 @@ Reglas que no se negocian:
   CI. Los ejercicios isométricos se prescriben por tiempo.
 - En cualquier modo del plan (estricto o flexible) se puede usar la sesión libre, porque no
   altera el plan.
+
+### 3.13 App instalable (sin modo offline)
+
+- La app se puede instalar desde el navegador con un manifiesto web (`standalone`, inicio en
+  `/plan`) y un ícono coherente con la marca (T y punto terracota), incluida la versión
+  *maskable* y `apple-touch-icon`.
+- **No** hay service worker con caché ni funcionamiento offline: si se abre sin conexión, se
+  comporta como una web normal. Esto no impide instalarla en Chrome, Edge o Safari.
+- `theme-color` acompaña el modo claro y oscuro. La CSP permite el manifiesto y los íconos.
+- La app se sirve por HTTPS; sin contexto seguro no se ofrece la instalación.
 
 ### 3.14 Feedback al terminar la sesión
 
