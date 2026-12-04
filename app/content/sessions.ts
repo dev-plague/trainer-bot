@@ -37,6 +37,32 @@ export const sessionsText = {
   summaryBody: (done: number, minutes: number) =>
     `Hiciste ${done} ejercicios en unos ${minutes} minutos.`,
   backToPlan: "Volver al plan",
+  feedback: {
+    title: "¿Cómo estuvo?",
+    optional: "Puedes omitirlo y volver al plan cuando quieras.",
+    difficultyTitle: "¿Cómo estuvo de duro?",
+    difficulty: {
+      easy: "Fácil",
+      just_right: "Justo",
+      too_hard: "Muy duro",
+    },
+    discomfortTitle: "¿Sentiste alguna molestia?",
+    discomfort: {
+      no: "No",
+      yes: "Sí",
+    },
+    exerciseLabel: "¿En qué ejercicio?",
+    exercisePlaceholder: "Elige un ejercicio",
+    safety:
+      "Si es dolor, para ahí y consulta a un especialista. Trainerbot no es un servicio médico ni de fisioterapia.",
+    freeNote: "En una sesión libre solo guardo la dureza. No cambia tu plan ni tu progresión.",
+    save: "Guardar feedback",
+    saving: "Guardando…",
+    edit: "Editar feedback",
+    saved: "Feedback guardado.",
+    error: "No pude guardar el feedback. Inténtalo otra vez.",
+    invalidExercise: "Ese ejercicio no era parte de la sesión.",
+  },
   notFound: "No encontramos esa sesión.",
   dayLabel: "Día",
   freeLabel: "Sesión libre",

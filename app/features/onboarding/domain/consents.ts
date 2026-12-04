@@ -3,7 +3,7 @@ export const CONSENT_KINDS = ["safety_notice", "health_data"] as const;
 export type ConsentKind = (typeof CONSENT_KINDS)[number];
 
 /** Subir esta versión obliga a volver a aceptar los textos. */
-export const CONSENT_VERSION = "v1";
+export const CONSENT_VERSION = "v2";
 
 export type AcceptedConsent = {
   kind: string;

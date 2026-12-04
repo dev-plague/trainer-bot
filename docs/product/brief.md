@@ -106,10 +106,6 @@ de lesiones, series y repeticiones (o tiempo en segundos para isométricos), y u
 - Salir de la pantalla **no** descarta la sesión: se puede continuar luego. Descartar es una
   acción explícita, con confirmación. En una sesión del plan, descartarla deja el día
   pendiente, no lo cuenta para la semana y conserva en el historial lo que ya se hizo.
-- Mientras la sesión está activa (incluido el descanso), la app puede mantener la pantalla
-  encendida con la Screen Wake Lock API. Es una preferencia activada por defecto, se puede
-  desactivar en Ajustes y no genera avisos si el navegador no la soporta. Requiere un
-  contexto seguro (HTTPS).
 
 ### 3.9 Alternativa para ejercicios complejos
 Botón "No me siento cómodo con este ejercicio o no lo ejecuto bien" que ofrece una
@@ -177,6 +173,19 @@ Reglas que no se negocian:
   comporta como una web normal. Esto no impide instalarla en Chrome, Edge o Safari.
 - `theme-color` acompaña el modo claro y oscuro. La CSP permite el manifiesto y los íconos.
 - La app se sirve por HTTPS; sin contexto seguro no se ofrece la instalación.
+
+### 3.14 Feedback al terminar la sesión
+
+- Al completar una sesión, el resumen ofrece un feedback **opcional** que nunca bloquea el
+  cierre: dureza (fácil / justo / muy duro) y, en sesiones del plan, si hubo molestias y en
+  qué ejercicio.
+- Si hay molestia, se muestra el texto fijo: «Si es dolor, para ahí y consulta a un
+  especialista. Trainerbot no es un servicio médico ni de fisioterapia». No se dan consejos de
+  tratamiento ni diagnósticos.
+- El feedback se puede omitir, guardar y editar. Las sesiones libres solo guardan la dureza y
+  no alimentan la progresión.
+- Es dato de salud: se explica en el consentimiento `health_data` (v2), se guarda solo para el
+  plan y su ajuste y se borra con la cuenta.
 
 ## 4. Catálogo de ejercicios
 

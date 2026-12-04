@@ -42,3 +42,4 @@ Reglas:
 | [0003](0003-perfiles-del-motor.md) | Perfiles del motor como datos tipados | aceptado |
 | [0004](0004-segmentacion-dias.md) | Segmentación de días por grupos musculares | aceptado |
 | [0005](0005-sesiones-libres.md) | Sesiones libres sobre la misma tabla de sesiones | propuesto |
+| [0006](0006-feedback-sesion.md) | Feedback de sesión en una tabla aparte | aceptado |
